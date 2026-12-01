@@ -13,12 +13,12 @@ cat > "$WORK/icon.html" <<HTML
 <style>
   html, body { margin: 0; width: 1024px; height: 1024px; background: transparent; overflow: hidden; }
   .tile { position: absolute; left: 100px; top: 100px; width: 824px; height: 824px; border-radius: 186px; overflow: hidden;
-          background: linear-gradient(115deg, #CFE3B4 0 50%, #BFE0F3 50% 100%); box-shadow: inset 0 0 0 18px #2B2420; }
+          background: linear-gradient(160deg, #FFF8EC 0%, #F5E4C8 100%); }
   svg { position: absolute; display: block; }
   .a svg { width: 640px; height: 640px; left: 10px; top: 130px; }
   .b svg { width: 520px; height: 520px; left: 360px; top: 232px; }
 </style>
-<div class="tile"><div class="b">$(big goccia/wave.svg)</div><div class="a">$(big gobbo/idle.svg)</div></div>
+<div class="tile"><div class="b">$(big cactus/wave.svg)</div><div class="a">$(big nonno/idle.svg)</div></div>
 <script>document.querySelectorAll("svg").forEach((s) => { s.pauseAnimations(); s.setCurrentTime(0.3); });</script>
 HTML
 "$CHROME" --headless=new --disable-gpu --hide-scrollbars --default-background-color=00000000 --user-data-dir="$WORK/chrome" \

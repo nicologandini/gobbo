@@ -45,57 +45,54 @@
 <meta name="color-scheme" content="light dark">
 <style>
   :root {
-    --bg: #FFF9EC;
+    --bg: #FFFFFF;
     --fg: #2B2420;
     --muted: #6B625C;
     --faint: #9A918A;
-    --tile: #E9F1DC;
+    --tile: #FBF3E6;
     --accent: #3F7D4E;
-    --go: #3F7D4E;
-    --on-go: #FFFFFF;
-    --edge: #2B2420;
     --btn: #F3EEEA;
     --btn-hover: #EAE3DE;
     --primary: #2B2420;
     --primary-hover: #3D332D;
     --on-primary: #FFFFFF;
     --line: rgba(43, 36, 32, 0.09);
-    --track: rgba(63, 125, 78, 0.16);
+    --track: rgba(63, 125, 78, 0.14);
     --bar: #3F7D4E;
     --ok: #3E9B5B;
-    --shadow: 4px 4px 0 rgba(43, 36, 32, 0.28);
+    --shadow: 0 12px 28px rgba(43, 36, 32, 0.13), 0 2px 6px rgba(43, 36, 32, 0.06), 0 0 0 0.5px rgba(43, 36, 32, 0.12);
     --pop-ease: cubic-bezier(.3, 1.45, .5, 1);   /* replaced with a real spring by the script */
     --pop-dur: .4s;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #221E1C; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680; --tile: #2F3829;
-      --accent: #9CCB74; --go: #9CCB74; --on-go: #1E2419; --edge: #0E0C0B; --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF;
-      --on-primary: #221E1C; --line: rgba(255, 255, 255, 0.08); --track: rgba(156, 203, 116, 0.18);
+      --bg: #221E1C; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680; --tile: #2E2825;
+      --accent: #9CCB74; --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF;
+      --on-primary: #221E1C; --line: rgba(255, 255, 255, 0.08); --track: rgba(156, 203, 116, 0.16);
       --bar: #9CCB74; --ok: #6CCB8A;
-      --shadow: 4px 4px 0 rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
     }
   }
   :root[data-theme="dark"] {
-    --bg: #221E1C; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680; --tile: #2F3829;
-    --accent: #9CCB74; --go: #9CCB74; --on-go: #1E2419; --edge: #0E0C0B; --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF;
-    --on-primary: #221E1C; --line: rgba(255, 255, 255, 0.08); --track: rgba(156, 203, 116, 0.18);
+    --bg: #221E1C; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680; --tile: #2E2825;
+    --accent: #9CCB74; --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF;
+    --on-primary: #221E1C; --line: rgba(255, 255, 255, 0.08); --track: rgba(156, 203, 116, 0.16);
     --bar: #9CCB74; --ok: #6CCB8A;
-    --shadow: 4px 4px 0 rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+    --shadow: 0 12px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.2), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
   }
 
   /* Water cards are blue. */
-  .card.water { --tile: #E0EEF6; --accent: #2F78AD; --go: #2F78AD; --bar: #2F78AD; --track: rgba(47, 120, 173, 0.16); }
+  .card.water { --accent: #2F78AD; --bar: #2F78AD; --track: rgba(47, 120, 173, 0.14); }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .card.water { --tile: #253541; --accent: #83C4EE; --go: #83C4EE; --bar: #83C4EE; --track: rgba(131, 196, 238, 0.18); }
+    :root:not([data-theme="light"]) .card.water { --accent: #83C4EE; --bar: #83C4EE; --track: rgba(131, 196, 238, 0.16); }
   }
-  :root[data-theme="dark"] .card.water { --tile: #253541; --accent: #83C4EE; --go: #83C4EE; --bar: #83C4EE; --track: rgba(131, 196, 238, 0.18); }
+  :root[data-theme="dark"] .card.water { --accent: #83C4EE; --bar: #83C4EE; --track: rgba(131, 196, 238, 0.16); }
 
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
   body {
     padding: 24px;
-    font: 12px/16px ui-rounded, "SF Pro Rounded", -apple-system, "Helvetica Neue", sans-serif;
+    font: 12px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
     color: var(--fg);
     -webkit-font-smoothing: antialiased;
     -webkit-user-select: none; user-select: none;
@@ -106,8 +103,8 @@
   .stage { position: relative; width: 340px; flex: none; }
   .stage.idle { opacity: 0; }
   .card {
-    position: relative; z-index: 1; width: 340px; background: var(--bg); border-radius: 16px;
-    box-shadow: inset 0 0 0 2px var(--edge), var(--shadow); overflow: hidden;
+    position: relative; z-index: 1; width: 340px; background: var(--bg); border-radius: 18px;
+    box-shadow: var(--shadow); overflow: hidden;
   }
   .main { display: flex; gap: 14px; padding: 14px; height: 132px; }
   .fig {
@@ -141,15 +138,15 @@
   .actions > * { grid-area: 1 / 1; }
   .controls { display: flex; align-items: center; gap: 6px; }
   button.b {
-    font: inherit; font-weight: 700; height: 26px; padding: 0 11px; border: 2px solid var(--edge); border-radius: 9px;
+    font: inherit; font-weight: 590; height: 24px; padding: 0 12px; border: 0; border-radius: 999px;
     background: var(--btn); color: var(--fg); white-space: nowrap; overflow: hidden;
     transition: background-color .15s ease, transform .16s var(--pop-ease);
   }
   button.b span { display: inline-block; }
   button.b:hover { background: var(--btn-hover); }
   button.b:active { transform: scale(.94); transition: background-color .15s ease, transform .07s ease-out; }
-  button.b.primary { background: var(--go); color: var(--on-go); }
-  button.b.primary:hover { filter: brightness(1.07); }
+  button.b.primary { background: var(--primary); color: var(--on-primary); }
+  button.b.primary:hover { background: var(--primary-hover); }
   button:focus-visible { outline: 2px solid var(--bar); outline-offset: 2px; }
   .left { margin-left: auto; font-size: 11px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .note { display: flex; align-items: center; gap: 8px; height: 24px; font-weight: 600; visibility: hidden; pointer-events: none; }
@@ -168,7 +165,7 @@
   .tip strong { font-weight: 650; color: var(--accent); }
   .safety { margin-top: 10px; font-size: 11px; line-height: 15px; color: var(--faint); }
 
-  .progress { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 5px; background: var(--track); opacity: 0; }
+  .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--track); opacity: 0; }
   .progress > div { height: 100%; background: var(--bar); transform-origin: left; transform: scaleX(0); transition: background-color .3s ease; }
   .card.finished .progress > div { background: var(--ok); }
 
@@ -841,11 +838,11 @@
     requestHeight(h1);
   }
 
-  // ---- Intro: a few short steps from Gobbo, ending on a desk setup checklist ----
+  // ---- Intro: a few short steps from Nonno, ending on a desk setup checklist ----
   const WELCOME = [
-    { title: "Hey, I'm Gobbo", text: "My back is a warning. I'll get you up and stretching, and my friend Goccia will get you to drink." },
-    { title: "All day, quietly", text: "A stretch every {stretch} min, water every {water}. I straighten up as I walk by. On calls we wait. I open at login." },
-    { title: "You're the boss", text: "Click me to stretch, or Snooze me. Too much? Pick the notification card in Settings › Style." },
+    { title: "Hey, I'm Nonno", text: "My back is a warning. I'll get you up and stretching, and my friend Cactus will get you to drink." },
+    { title: "All day, quietly", text: "A stretch every {stretch} min, water every {water}. On calls, or when you step away, we wait. I open at login." },
+    { title: "You're the boss", text: "Click me for the stretch, with the steps and a timer. Too much? Pick the notification card in Settings › Style." },
     { title: "What bugs you?", text: "Pick one and I'll lean on the right moves. Change it anytime in Settings.", pick: true },
     { title: "Quick desk check", text: "Stretching helps, a good setup helps more. Here's the short version.", setup: true },
   ];
@@ -966,7 +963,7 @@
     document.body.appendChild(bar);
     let list = [], i = 0, edge = "right", done = 2, again = false, announce = false;
     const text = (url) => fetch(url).then((r) => r.ok ? r.text() : "").catch(() => "");
-    const art = (file) => `figures/${list[i].kind === "water" ? "goccia" : "gobbo"}/${file}`;
+    const art = (file) => `figures/${list[i].kind === "water" ? "cactus" : "nonno"}/${file}`;
     const layout = () => ({ t: 24, r: 24, b: 24, l: 24, edge, anchor: "top" });
     async function demoShow() {
       const e = list[i];
@@ -997,7 +994,7 @@
       if (t === "Light / dark") { const r = document.documentElement; r.dataset.theme = r.dataset.theme === "dark" ? "light" : "dark"; }
       if (t === "Reduce motion") { const r = document.documentElement; r.dataset.motion = r.dataset.motion === "reduce" ? "" : "reduce"; e.target.style.fontWeight = r.dataset.motion ? 700 : ""; }
       if (t === "Intro") {
-        const [figureSVG] = await Promise.all([text("figures/gobbo/wave.svg")]);
+        const [figureSVG] = await Promise.all([text("figures/nonno/wave.svg")]);
         window.showWelcome({ figureSVG, focus: "neck", layout: layout(), entrance: "slide" });
       }
     });

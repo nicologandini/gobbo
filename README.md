@@ -4,8 +4,10 @@ Stretch, drink, walk, repeat.
 
 A small macOS menu bar app that reminds you to stretch and to drink water, with two mascots who need it more than you do:
 
-- **Gobbo** (Italian for hunchback) walks along the top of your screen, folded in half and grumpy, and straightens up as he goes.
-- **Goccia** (Italian for drop) staggers in dried out, stops for a sip, and plumps back up.
+- **Nonno** peeks out from behind the edge of your screen, then walks across the top, bent over his cane. He straightens up as he goes, tosses the cane, and gets decades younger.
+- **Cactus** peeks out too, steps in so dry that even a cactus gave up, drinks a glass, and blooms.
+
+Gobbo is Italian for hunchback.
 
 They never steal focus, and everything around them stays clickable. Prefer something calmer? **Settings › Style › Notification card**.
 
@@ -24,8 +26,8 @@ To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it t
 ## How it works
 
 - A stretch every 20 minutes and water every 60. Change either, or switch either off, under **Settings** in the menu bar.
-- Point at a mascot and they wait for you. Click Gobbo for a stretch: a card shows the move and **Start** times it. Click Goccia once you've had your glass. **Snooze** brings them back in 10 minutes.
-- Ignore them and they walk off. An ignored card leaves after a minute.
+- Point at a mascot and they wait for you. Click one for its card: **Start** times the stretch, **Drank it** logs a glass, **Snooze** brings them back in 10 minutes.
+- Ignore them and they leave. An ignored card leaves after a minute.
 - With Reduce motion on, you always get the card.
 - Five minutes away counts as a stretch break, so that clock starts over. The water clock keeps going, and waits until you're back.
 - Two reminders never come within five minutes of each other.
@@ -69,7 +71,7 @@ scripts/dev.sh water      # test, rebuild, run with throwaway settings, and show
                           # (stretch, water, intro, or home)
 ```
 
-To add an exercise, add an entry to `app/Resources/exercises.json`, draw `app/figures/<id>.svg` with the same tagged parts as an existing pose, and run `scripts/build-figures.py` to dress it as Gobbo. `card.html` and `walk.html` (add `#water` for Goccia) run as demos in a browser: `python3 -m http.server --bind 127.0.0.1 -d app/Resources`.
+To add an exercise, add an entry to `app/Resources/exercises.json`, draw `app/figures/<id>.svg` with the same tagged parts as an existing pose, and run `scripts/build-figures.py` to dress it as Nonno. `card.html` and `walk.html` (add `#water` for Cactus) run as demos in a browser: `python3 -m http.server --bind 127.0.0.1 -d app/Resources`.
 
 ## Credits
 

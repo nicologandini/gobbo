@@ -21,11 +21,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             case "stretch": self.reminders.showNow(.stretch)
             case "water": self.reminders.showNow(.water)
             case "intro": self.reminders.showWelcome()
+            case "settings": self.settingsMenu().submenu?.popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil)
             default: break
             }
         }
 
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -72,23 +73,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if home?.isOpen == true { home.update(homeState()) }
     }
 
-    /// A little hunchback: head hanging forward, hump, two legs.
+    /// A bent spine, cut out of a solid badge so it stands out among thin menu bar icons.
     private static let icon: NSImage = {
-        let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
+        let image = NSImage(size: NSSize(width: 24, height: 19), flipped: true) { rect in
+            let badge = NSBezierPath(roundedRect: rect, xRadius: 5.5, yRadius: 5.5)
+            badge.windingRule = .evenOdd
+            let bones: [(x: CGFloat, y: CGFloat)] = [(11.6, 2.2), (8.8, 5.2), (7.2, 8.2), (7.6, 11.2), (9.4, 14.2)]
+            for b in bones { badge.appendRoundedRect(NSRect(x: b.x, y: b.y, width: 7, height: 2.2), xRadius: 1.1, yRadius: 1.1) }
             NSColor.black.set()
-            NSBezierPath(ovalIn: NSRect(x: 11, y: 8.6, width: 5.6, height: 5.6)).fill()
-            let back = NSBezierPath()
-            back.move(to: NSPoint(x: 5.5, y: 5))
-            back.curve(to: NSPoint(x: 11.5, y: 13.6), controlPoint1: NSPoint(x: 0.8, y: 10), controlPoint2: NSPoint(x: 4.6, y: 17.6))
-            back.curve(to: NSPoint(x: 10.2, y: 5), controlPoint1: NSPoint(x: 9.6, y: 11), controlPoint2: NSPoint(x: 10.4, y: 8))
-            back.close()
-            back.fill()
-            let legs = NSBezierPath()
-            legs.lineWidth = 1.8
-            legs.lineCapStyle = .round
-            legs.move(to: NSPoint(x: 6.6, y: 5)); legs.line(to: NSPoint(x: 6, y: 1.4))
-            legs.move(to: NSPoint(x: 9.2, y: 5)); legs.line(to: NSPoint(x: 10, y: 1.4))
-            legs.stroke()
+            badge.fill()
             return true
         }
         image.isTemplate = true
@@ -151,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Stretch now", #selector(stretchNow)))
         menu.addItem(item("Drink now", #selector(drinkNow)))
-        menu.addItem(item("Say hi to Gobbo", #selector(showWelcome)))
+        menu.addItem(item("Say hi to Nonno", #selector(showWelcome)))
         menu.addItem(.separator())
         menu.addItem(settingsMenu())
         menu.addItem(.separator())

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws Gobbo and Goccia in every pose they need.
+"""Draws Nonno and Cactus in every pose they need.
 
 The poses in app/figures/*.svg are rigs: limbs and motion around a placeholder body and head. Each
 mascot swaps in its own shapes, so both share the same motions. Output goes to
@@ -112,41 +112,47 @@ class Mascot:
         return "".join(out)
 
 
-class Gobbo(Mascot):
-    """The posture one: green, big ears, big nose, a tunic with a belt."""
-    lift, color = 0, "#8FBF5A"
-    tunic, belt, dark = "#3F7D4E", "#6B4A2B", "#5F8B35"
-    hi, sh = "#56975F", "#326640"
+class Nonno(Mascot):
+    """The posture one: bald, white moustache, purple cardigan."""
+    lift, color = 0, "#F3CDB0"
+    wool, dark, white = "#7A6A8C", "#E0A98A", "#F4F1EC"
+    hi, sh = "#9485A6", "#655676"
 
     def decor(self, y1, y2): return ""
 
     def torso(self, top, decor_from=None):
-        return (f'<path data-part="body" d="M35 {top} L61 {top} L62 55 Q62 62 55 62 L41 62 Q34 62 34 55 Z" fill="{self.tunic}" stroke="none"/>'
-                f'<path d="M38 {max(top, 44)} L37.6 58" stroke="{self.hi}" stroke-width="2"/>'
-                f'<path d="M34.5 53.5 L61.5 53.5" stroke="{self.belt}" stroke-width="3.4" stroke-linecap="butt"/>'
-                f'<rect x="45.6" y="51.2" width="4.8" height="4.6" rx="1" fill="#F2C94C" stroke="none"/>')
+        return (f'<path data-part="body" d="M36 {top} L60 {top} Q62 48 62 57 Q62 62 57 62 L39 62 Q34 62 34 57 Q34 48 36 {top} Z" fill="{self.wool}" stroke="none"/>'
+                f'<path d="M37.6 {max(top, 46)} L37.4 58" stroke="{self.hi}" stroke-width="2"/>'
+                f'<path d="M48 {max(top, 44)} L48 61.5" stroke="{self.sh}" stroke-width="1.4"/>'
+                f'<circle cx="50.4" cy="49" r="1.1" fill="{self.white}" stroke="none"/><circle cx="50.4" cy="55.5" r="1.1" fill="{self.white}" stroke="none"/>')
 
     def head(self):
-        return (f'<path d="M36 25 Q25 17 21.5 23 Q22 32 36 34 Z" fill="{self.color}" stroke="none"/><path d="M34 27.5 Q28 24 25.5 25" stroke="{self.dark}" stroke-width="1.6"/>'
-                f'<path d="M60 25 Q71 17 74.5 23 Q74 32 60 34 Z" fill="{self.color}" stroke="none"/><path d="M62 27.5 Q68 24 70.5 25" stroke="{self.dark}" stroke-width="1.6"/>'
-                f'<path d="M34 29 Q34 15 48 15 Q62 15 62 29 Q62 43 48 43 Q34 43 34 29 Z" fill="{self.color}" stroke="none"/>'
-                f'<path d="M38.5 24 Q40.5 19 45.5 18" stroke="#B5DA84" stroke-width="2.2"/>'
-                f'<path d="M45 15.5 Q42 10 45 7.5 M48 15 Q48 9 51 6.5 M51.5 15.5 Q54 11 57.5 10.5" stroke="{INK}" stroke-width="2"/>')
+        return (f'<circle cx="34.5" cy="31" r="3.4" fill="{self.color}" stroke="none"/><circle cx="61.5" cy="31" r="3.4" fill="{self.color}" stroke="none"/>'
+                f'<circle cx="48" cy="29" r="14" fill="{self.color}" stroke="none"/>'
+                f'<path d="M40 21 Q42.5 17.6 46.5 17" stroke="#FCE6D6" stroke-width="2.2"/>'
+                f'<path d="M35.5 28.5 Q31.5 25.5 34 21 Q37.5 22.5 37 26.5 Z M60.5 28.5 Q64.5 25.5 62 21 Q58.5 22.5 59 26.5 Z" fill="{self.white}" stroke="{INK}" stroke-width="0.9"/>')
+
+    def on_face(self, x, y):
+        """Nose and moustache."""
+        return (f'<path d="M{x:g} {y + 1.6:g} Q{x + 4:g} {y - .4:g} {x + 9:g} {y + 3.6:g} Q{x + 5:g} {y + 6:g} {x:g} {y + 3.8:g} Q{x - 5:g} {y + 6:g} {x - 9:g} {y + 3.6:g} Q{x - 4:g} {y - .4:g} {x:g} {y + 1.6:g} Z" '
+                f'fill="{self.white}" stroke="{INK}" stroke-width="0.9"/><ellipse cx="{x:g}" cy="{y:g}" rx="3.2" ry="2.5" fill="{self.dark}" stroke="none"/>')
 
 
-class Goccia(Mascot):
-    """The water one: a drop. Head and torso are one teardrop."""
-    lift, color, hi, sh = 2, "#58A9DD", "#A9D8F3", "#3F8CC2"
+class Cactus(Mascot):
+    """The water one. Head and torso are one column, with a flower on top."""
+    lift, color, hi, sh = 2, "#6BB06B", "#95CF90", "#478A4C"
 
     def decor(self, y1, y2): return ""
 
     def torso(self, top, decor_from=None):
-        return (f'<path data-part="body" d="M34 {top} L62 {top} Q66 41 65 49 A17 14 0 0 1 48 63 A17 14 0 0 1 31 49 Q30 41 34 {top} Z" fill="{self.color}" stroke="none"/>'
-                f'<path d="M36 50 Q38 57 44 59" stroke="{self.hi}" stroke-width="2.4"/>')
+        return (f'<path data-part="body" d="M32 {top} L64 {top} L64 56 Q64 63 57 63 L39 63 Q32 63 32 56 Z" fill="{self.color}" stroke="none"/>'
+                + lines((38, 48, 58), 50, 59, self.sh))
 
     def head(self):
-        return (f'<path d="M50 7 Q49 12 57 18 Q64 23 64.5 33 L64 41 L32 41 L31.5 33 Q32 23 39 18 Q46 13 50 7 Z" fill="{self.color}" stroke="none"/>'
-                f'<path d="M36.5 28 Q37.5 22.5 42 18.5" stroke="{self.hi}" stroke-width="2.6"/>')
+        petals = "".join(f'<ellipse cx="48" cy="5.5" rx="3.4" ry="4.4" fill="#F29BB2" stroke="{INK}" stroke-width="0.8" transform="rotate({a} 48 10.5)"/>' for a in (0, 72, 144, 216, 288))
+        return (f'<path d="M32 43 L32 27 Q32 12 48 12 Q64 12 64 27 L64 43 Z" fill="{self.color}" stroke="none"/>'
+                f'<path d="M36 25 Q37 19 42 16.5" stroke="{self.hi}" stroke-width="2.4"/>'
+                + petals + '<circle cx="48" cy="10.5" r="2.6" fill="#F2C94C" stroke="none"/>')
 
 
 NECK_JOINT = re.compile(r'<path data-part="body" data-neck="joint"[^>]*/>\s*<circle data-part="joint"[^>]*/>')
@@ -182,8 +188,8 @@ def mascot(name, p):
         svg = svg.replace('stop-color="#FFC857"', f'stop-color="{GLOW}"')
         # The peek hangs its eyes just over the card's edge, so taller heads sit lower to line up.
         svg = svg.replace('<g data-part="lift">', f'<g data-part="lift" transform="translate(0 {p.lift})">', 1)
-        if hasattr(p, "dark"):
-            svg = nose(svg, p.dark)
+        if hasattr(p, "on_face"):
+            svg = on_face(svg, p.on_face)
         return svg.replace("<svg ", f'<svg data-character="{name}" ', 1)
     return make
 
@@ -195,14 +201,14 @@ EYE = re.compile(r'<ellipse cx="([\d.]+)" cy="([\d.]+)" rx="[\d.]+" ry="[\d.]+" 
 CHEEK = re.compile(r'<circle cx="([\d.]+)" cy="([\d.]+)" r="[\d.]+" fill="#F2A58A"')
 
 
-def nose(svg: str, fill: str) -> str:
-    """Between the cheeks, or just ahead of the only one in profile."""
+def on_face(svg: str, draw) -> str:
+    """Adds draw(x, y) between the cheeks, or just ahead of the only one in profile."""
     def add(m):
         cheeks = [(float(c.group(1)), float(c.group(2))) for c in CHEEK.finditer(m.group(0))]
         if not cheeks:
             return m.group(0)
         x = sum(c[0] for c in cheeks) / len(cheeks) + (6.5 if len(cheeks) == 1 else 0)
-        return m.group(0)[:-4] + f'<ellipse cx="{x:g}" cy="{cheeks[0][1] - 2.6:g}" rx="3.6" ry="2.5" fill="{fill}" stroke="none"/></g>'
+        return m.group(0)[:-4] + draw(x, cheeks[0][1] - 2.6) + '</g>'
     return re.sub(r'<g data-part="face"[^>]*>.*?</g>', add, svg, flags=re.S)
 
 
@@ -258,12 +264,12 @@ def papered(make):
 
 STRETCHES = [Path(ex["figure"]).name for ex in exercises]
 CAST = {
-    "gobbo": (mascot("gobbo", Gobbo()), STRETCHES + ["wave.svg", "peek.svg", "idle.svg"]),
-    "goccia": (mascot("goccia", Goccia()), ["drink.svg", "wave.svg", "peek.svg", "idle.svg"]),
+    "nonno": (mascot("nonno", Nonno()), STRETCHES + ["wave.svg", "peek.svg", "idle.svg"]),
+    "cactus": (mascot("cactus", Cactus()), ["drink.svg", "wave.svg", "peek.svg", "idle.svg"]),
 }
 
 for name, (make, files) in CAST.items():
     (figs / name).mkdir(parents=True, exist_ok=True)
     for file in files:
         svg = papered(make)((base / file).read_text())
-        (figs / name / file).write_text(svg.replace("#C4623F", "#3F7D4E"))   # motion arrows in Gobbo green
+        (figs / name / file).write_text(svg.replace("#C4623F", "#3F7D4E"))   # motion arrows in the stretch green

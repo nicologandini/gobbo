@@ -5,7 +5,7 @@ import WebKit
 /// See home.html.
 @MainActor
 final class HomeWindow: NSObject, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate {
-    /// "stretch", "water", or "intro".
+    /// "stretch", "water", "intro", or "settings".
     var onAction: ((String) -> Void)?
 
     private let resources: URL

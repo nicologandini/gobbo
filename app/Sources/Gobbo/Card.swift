@@ -36,9 +36,6 @@ final class CardPanel: NSPanel {
         orderOut(nil)
         contentView = nil
     }
-
-    // AppKit nudges windows back on screen otherwise, and the walk starts and ends off screen.
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
 }
 
 /// Lets the first click land on a button even though the panel is never key or active.

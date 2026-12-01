@@ -1,27 +1,29 @@
 import AppKit
 import WebKit
 
-/// The mascot's walk along the top of the screen. The window is only as big as the mascot and its
-/// bubble, and moves along, so everything else on screen stays clickable. walk.html does the acting.
-/// Like the card, the window only exists while someone's walking.
+/// A mascot's visit to the top of the screen. It peeks out from behind the left edge, steps out, and
+/// either walks to the other side (stretch) or stays and has a drink (water). The window is only as big
+/// as the mascot, so everything else on screen stays clickable. walk.html does the acting. Like the card,
+/// the window only exists during a visit.
 @MainActor
 final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     var onAction: ((String) -> Void)?
 
-    private static let size = CGSize(width: 316, height: 150)
+    private static let size = CGSize(width: 150, height: 150)
     private static let pointsPerSecond: CGFloat = 75
-    private static let frame = 1.0 / 30
-    private static let sip = 0.42...0.64     // Goccia stands still for this part of the walk, see walk.html
+    private static let enterSeconds = 6.0    // peek and step out, see walk.html
+    private static let drinkSeconds = 8.0
+    private static let exitSeconds = 1.4
 
     private let resources: URL
     private var panel: CardPanel?
     private var webView: CardWebView?
     private var mover: Timer?
-    private var payload: [String: Any] = [:]
     private var kind = Kind.stretch
     private var seconds = 22.0
     private var elapsed = 0.0
     private var lastFrame = Date()
+    private var frame = 1.0 / 30
     private var held = false
     private var generation = 0
 
@@ -31,17 +33,8 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     var isVisible: Bool { panel != nil }
 
-    /// How far along the path (0 to 1) at this fraction of the walk.
-    static func progress(_ t: Double, _ kind: Kind) -> Double {
-        guard kind == .water else { return t }
-        let pause = sip.upperBound - sip.lowerBound
-        if t < sip.lowerBound { return t / (1 - pause) }
-        if t < sip.upperBound { return sip.lowerBound / (1 - pause) }
-        return (t - pause) / (1 - pause)
-    }
-
-    /// Returns how long the walk takes, or nil when there's no screen to walk on.
-    func walk(_ kind: Kind, doneToday: Int, snoozeMinutes: Double) -> Double? {
+    /// Returns how long the visit takes, or nil when there's no screen for it.
+    func walk(_ kind: Kind) -> Double? {
         let mouse = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) })
                 ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
@@ -49,30 +42,30 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
         generation += 1
         self.kind = kind
         let vf = screen.visibleFrame
-        seconds = min(40, max(16, Double(vf.width / Self.pointsPerSecond))) / (kind == .water ? 0.78 : 1)
+        // Never leaves the screen: the page hides the mascot behind the window's own edges.
+        path = (vf.minX, vf.maxX - Self.size.width, vf.maxY - Self.size.height)
+        seconds = kind == .water ? Self.drinkSeconds : min(40, max(12, Double((path.to - path.from) / Self.pointsPerSecond)))
         elapsed = 0
         held = false
-        payload = ["kind": kind.rawValue, "seconds": seconds, "doneToday": doneToday, "snoozeMinutes": snoozeMinutes]
-        path = (vf.minX - Self.size.width, vf.maxX, vf.maxY - Self.size.height)
         let (p, web) = CardPanel.hosting(self, size: Self.size)
         panel = p
         webView = web
         web.navigationDelegate = self
         p.setFrameOrigin(NSPoint(x: path.from, y: path.y))
         web.loadFileURL(resources.appendingPathComponent("walk.html"), allowingReadAccessTo: resources)
-        return seconds
+        return Self.enterSeconds + seconds + Self.exitSeconds
     }
 
     private var path: (from: CGFloat, to: CGFloat, y: CGFloat) = (0, 0, 0)
 
-    /// Says goodbye for `reason` (done, snoozed, closed) and goes. Already off screen? Just goes.
-    func leave(_ reason: String) {
+    /// Fades out and goes, mid-visit or not.
+    func leave() {
         guard isVisible else { return }
         mover?.invalidate()
         mover = nil
         generation += 1
         let g = generation
-        webView?.evaluateJavaScript("window.leave(\(json(reason)))")
+        webView?.evaluateJavaScript("window.leave()")
         Task { [weak self] in   // in case the page never posts "gone"
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             guard let self, self.generation == g else { return }
@@ -90,10 +83,11 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     private func start() {
         panel?.orderFrontRegardless()
-        let data = (try? JSONSerialization.data(withJSONObject: payload)) ?? Data("{}".utf8)
-        webView?.evaluateJavaScript("window.walk(\(String(decoding: data, as: UTF8.self)))")
+        webView?.evaluateJavaScript("window.walk({ kind: \(json(kind.rawValue)), seconds: \(seconds) })")
         lastFrame = Date()
-        let t = Timer(timeInterval: Self.frame, repeats: true) { [weak self] _ in
+        // Only Nonno's window goes anywhere, so a drink just checks for the end now and then.
+        frame = kind == .water ? 0.25 : 1.0 / 30
+        let t = Timer(timeInterval: frame, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.move() }
         }
         RunLoop.main.add(t, forMode: .common)
@@ -102,19 +96,20 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     private func move() {
         let now = Date()
-        let dt = min(0.1, now.timeIntervalSince(lastFrame))   // a hiccup doesn't make anyone teleport
+        let dt = min(frame * 3, now.timeIntervalSince(lastFrame))   // a hiccup doesn't make anyone teleport
         lastFrame = now
         guard !held else { return }
         elapsed += dt
-        let t = elapsed / seconds
-        if t >= 1 {
+        if elapsed >= Self.enterSeconds + seconds + Self.exitSeconds {
             tearDown()
             onAction?("walked")
             return
         }
+        guard kind == .stretch else { return }
+        let t = min(1, max(0, (elapsed - Self.enterSeconds) / seconds))
         // Whole points only: same stop-motion feel, and no subpixel redraws.
-        let x = path.from + (path.to - path.from) * CGFloat(Self.progress(t, kind))
-        if panel?.frame.minX != x.rounded() { panel?.setFrameOrigin(NSPoint(x: x.rounded(), y: path.y)) }
+        let x = (path.from + (path.to - path.from) * CGFloat(t)).rounded()
+        if panel?.frame.minX != x { panel?.setFrameOrigin(NSPoint(x: x, y: path.y)) }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

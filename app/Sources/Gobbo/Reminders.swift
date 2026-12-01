@@ -19,7 +19,7 @@ final class Reminders {
     private struct Showing {
         let kind: Kind
         let seconds: Double     // how long Start runs
-        let payload: [String: Any]   // for the card, which a walk turns into when you click Stretch
+        let payload: [String: Any]   // for the card, which a visit turns into when you click the mascot
     }
 
     private var schedule = Schedule(now: Date())
@@ -198,7 +198,7 @@ final class Reminders {
         hovering = false
         // The intro turns into a card in place, and nobody walks with Reduce motion on.
         if c.style == "walk", !card.isVisible, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-           let walk = walker.walk(kind, doneToday: store.doneToday(kind), snoozeMinutes: c.snoozeMinutes) {
+           let walk = walker.walk(kind) {
             debug("walk \(kind.rawValue), \(Int(walk))s")
             armDismiss(after: walk + Self.setGraceSeconds)   // a walk ends itself; this is only a backstop
             return
@@ -209,7 +209,7 @@ final class Reminders {
 
     private func openCard() {
         guard let current else { return }
-        walker.leave("closed")
+        walker.leave()
         hovering = false
         let c = store.config()
         card.show(payload: current.payload, position: c.position, inset: CGFloat(c.inset))
@@ -222,7 +222,7 @@ final class Reminders {
 
     // MARK: Intro
 
-    /// The one-time "hey, I'm Gobbo" card. Shown on first launch and from the menu.
+    /// The one-time "hey, I'm Nonno" card. Shown on first launch and from the menu.
     func showWelcome() {
         guard current == nil else { return }
         var s = store.state()
@@ -314,7 +314,7 @@ final class Reminders {
         if outcome == "snoozed" {
             schedule.snooze(kind, until: Date().addingTimeInterval(store.config().snoozeMinutes * 60))
         }
-        walker.leave(outcome == "ignored" ? "closed" : outcome)
+        walker.leave()
         card.hide(reason: outcome)
         tick()
         onChange?()
