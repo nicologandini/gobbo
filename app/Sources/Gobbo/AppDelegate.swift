@@ -55,8 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static func resourcesURL() -> URL {
         if let r = Bundle.main.resourceURL,
            FileManager.default.fileExists(atPath: r.appendingPathComponent("card.html").path) { return r }
+        #if DEBUG
         return URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Resources")
+        #else
+        return Bundle.main.bundleURL   // a release build ships no source paths, so it only runs as an .app
+        #endif
     }
 
     // MARK: Menu bar
@@ -288,7 +292,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func checkForUpdates() {
         let info = Bundle.main.infoDictionary ?? [:]
         Task {
-            let result = await Updates.check(commit: info["GobboCommit"] as? String)
+            let source = info["GobboSource"] as? String   // only copies built from a clone have one
+            let result = source != nil ? await Updates.check(commit: info["GobboCommit"] as? String)
+                : await Updates.checkRelease(version: info["CFBundleShortVersionString"] as? String ?? "")
             let alert = NSAlert()
             var script: URL?
             switch result {
@@ -296,13 +302,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 alert.messageText = "Gobbo is up to date"
             case .available(let n):
                 // The clone this was built from may have been moved or thrown away since.
-                script = (info["GobboSource"] as? String).map { URL(fileURLWithPath: $0).appendingPathComponent("scripts/update.sh") }
+                script = source.map { URL(fileURLWithPath: $0).appendingPathComponent("scripts/update.sh") }
                     .flatMap { FileManager.default.isExecutableFile(atPath: $0.path) ? $0 : nil }
                 alert.messageText = "An update is available"
                 alert.informativeText = "\(n) \(n == 1 ? "change" : "changes") since this copy was built. "
                     + (script != nil ? "Terminal will open to download, rebuild and restart Gobbo."
                         : "The folder it was built from is gone, so download it again from GitHub and run scripts/install.sh.")
                 alert.addButton(withTitle: script != nil ? "Update" : "Open GitHub")
+                alert.addButton(withTitle: "Later")
+            case .release(let version):
+                alert.messageText = "Gobbo \(version) is available"
+                alert.informativeText = "Download it, quit Gobbo, and drag the new one onto Applications. Your settings stay."
+                alert.addButton(withTitle: "Download")
                 alert.addButton(withTitle: "Later")
             case .unknownBuild:
                 alert.messageText = "Can't compare this copy"
@@ -318,6 +329,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let script {
                 _ = try? await NSWorkspace.shared.open([script], withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
                                         configuration: NSWorkspace.OpenConfiguration())
+            } else if case .release = result {
+                NSWorkspace.shared.open(Updates.page.appendingPathComponent("releases/latest"))
             } else {
                 NSWorkspace.shared.open(Updates.page)
             }

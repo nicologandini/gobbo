@@ -90,4 +90,10 @@ check(Updates.result(status: 404, Data()) == .unknownBuild)
 check(Updates.result(status: 403, Data(#"{"message":"rate limit"}"#.utf8)) == .failed)
 check(Updates.result(status: 200, Data("not json".utf8)) == .failed)
 
+func release(_ tag: String) -> Updates.Result { Updates.release(status: 200, Data(#"{"tag_name":"\#(tag)"}"#.utf8), version: "0.9.0") }
+check(release("v0.10.0") == .release("0.10.0"))
+check(release("v0.9.0") == .current && release("0.8.5") == .current)
+check(Updates.release(status: 404, Data(), version: "0.9.0") == .current)
+check(Updates.release(status: 403, Data(), version: "0.9.0") == .failed)
+
 print("all ok")

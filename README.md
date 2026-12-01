@@ -6,15 +6,17 @@ A small macOS menu bar app that reminds you to stretch and to drink water, witho
 
 ## Install
 
-Needs macOS 13 or later and the Xcode command line tools.
+Needs macOS 13 or later.
 
-```bash
-scripts/install.sh
-```
+1. Download the `.dmg` from [Releases](https://github.com/nicologandini/gobbo/releases/latest), open it, and drag Gobbo onto Applications.
+2. Open Gobbo. macOS blocks it the first time, because it isn't notarized by Apple.
+3. Go to **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**. On macOS 13 and 14 you can also right-click Gobbo and choose **Open**.
 
-This builds `Gobbo.app`, puts it in `~/Applications`, and opens it. On first launch it also sets itself to open at login. You can turn that off in Settings.
+Or build it yourself with the Xcode command line tools: `scripts/install.sh` puts it in `~/Applications` and opens it.
 
-To update, use **Settings › Check for updates…**. If there's something new, it opens Terminal, pulls `main` into your clone, rebuilds, and restarts Gobbo. Keep the clone where it is.
+On first launch it also sets itself to open at login. You can turn that off in Settings.
+
+To update, use **Settings › Check for updates…**. A downloaded Gobbo offers the latest release. One you built opens Terminal, pulls `main` into your clone, rebuilds, and restarts, so keep the clone where it is.
 
 To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it to the Trash. Its settings are in `~/Library/Application Support/Gobbo`.
 
@@ -57,6 +59,7 @@ Everything stays on your Mac: no account, no analytics, and no network unless yo
 ## Working on it
 
 ```bash
+scripts/build-dmg.sh      # the .dmg for a release (set the version in app/Info.plist first)
 scripts/test.sh           # checks, no Xcode needed
 scripts/dev.sh water      # test, rebuild, run with separate settings, and show a reminder
                           # (stretch, water, intro, or home)
