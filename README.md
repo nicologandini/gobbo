@@ -25,7 +25,7 @@ To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it t
 - Ignored reminders go away on their own.
 - Five minutes away counts as a stretch break, so that clock starts over. The water clock keeps going, and waits until you're back.
 - Two automatic reminders never come within five minutes of each other.
-- No reminders while an app uses your mic or camera. You can also hold them during calendar events or quiet hours.
+- No reminders while an app uses your mic or camera. You can also hold them during quiet hours.
 
 Everything stays on your Mac: no account, no analytics, and no network unless you click Check for updates, which asks GitHub.
 
@@ -53,7 +53,6 @@ Everything stays on your Mac: no account, no analytics, and no network unless yo
 | `expandSteps` | `false` | open How to on every stretch |
 | `announce` | `false` | open each card with "It's time to stretch!" or "drink!" |
 | `holdDuringCalls` | `true` | no cards while the mic or camera is in use |
-| `holdDuringCalendarEvents` | `false` | no cards during busy events (asks for calendar access) |
 
 ## Working on it
 

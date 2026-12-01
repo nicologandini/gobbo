@@ -104,8 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return (["Paused until \(Self.time.string(from: until))\(day)"], "paused")
         }
         if c.quietHours.contains(Date()) { return (["Quiet hours"], "paused") }
-        if let reason = reminders.blockedReason() {
-            return ([reason == "on a call" ? "Holding cards: you're on a call" : "Holding cards: you're in a meeting"], "hold")
+        if reminders.blockedReason() != nil {   // paused and quiet hours are handled above, so it's a call
+            return (["Holding cards: you're on a call"], "hold")
         }
         let lines = [(Kind.stretch, "stretch"), (.water, "water")].compactMap { kind, name in
             reminders.due(kind).map { "Next \(name) around \(Self.time.string(from: max($0, Date())))" }
@@ -207,7 +207,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             option("Hold during calls (mic or camera on)", checked: c.holdDuringCalls) {
                 self.update { $0.holdDuringCalls.toggle() }
             },
-            option("Hold during calendar events", checked: c.holdDuringCalendarEvents) { self.toggleCalendarHold() },
             option("Quiet hours, \(c.quietHours.start) to \(c.quietHours.end)", checked: c.quietHours.enabled) {
                 self.update { $0.quietHours.enabled.toggle() }
             },
@@ -241,17 +240,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var values = presets
         if !values.contains(current) { values.append(current); values.sort() }
         return values.map { v in option(label(v), checked: v == current) { set(v) } }
-    }
-
-    /// Turning it on asks for calendar access first, and stays off if that's declined.
-    private func toggleCalendarHold() {
-        if store.config().holdDuringCalendarEvents { return update { $0.holdDuringCalendarEvents = false } }
-        let cal = reminders.calendar
-        if cal.hasAccess { return update { $0.holdDuringCalendarEvents = true } }
-        cal.requestAccess { [weak self] granted in
-            if granted { self?.update { $0.holdDuringCalendarEvents = true } }
-            else { debug("calendar access declined, leaving calendar hold off") }
-        }
     }
 
     private func update(_ change: (inout Config) -> Void) {

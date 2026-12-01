@@ -24,10 +24,6 @@
 	<string>1</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>13.0</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Gobbo checks whether you're in a meeting right now so it can hold reminders until you're free. It never changes your calendar.</string>
-	<key>NSCalendarsUsageDescription</key>
-	<string>Gobbo checks whether you're in a meeting right now so it can hold reminders until you're free. It never changes your calendar.</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>

@@ -13,7 +13,6 @@ final class Reminders {
     let store: Store
     let card: CardController
     let walker: Walker
-    let calendar = CalendarWatch()
     var onChange: (() -> Void)?
 
     private struct Showing {
@@ -150,7 +149,6 @@ final class Reminders {
         if let p = store.state().pausedUntil, p > now { return "paused" }
         if c.quietHours.contains(now) { return "quiet hours" }
         if c.holdDuringCalls && Calls.inProgress() { return "on a call" }
-        if c.holdDuringCalendarEvents && calendar.busyNow(at: now) { return "calendar event" }
         return nil
     }
 

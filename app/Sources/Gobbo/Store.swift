@@ -56,7 +56,6 @@ struct Config: Codable {
     var expandSteps = false             // open "How to" on every card, for when the moves are new
     var announce = false                // open each card with "It's time to stretch!" (or drink) first
     var holdDuringCalls = true          // no cards while any app is using the mic or camera
-    var holdDuringCalendarEvents = false // no cards during busy calendar events (asks for calendar access)
     var focus = Focus.all.rawValue      // neck, hips, all, or "custom" once exercises are picked by hand
 
     init() {}
@@ -82,7 +81,6 @@ struct Config: Codable {
         expandSteps = try c.decodeIfPresent(Bool.self, forKey: .expandSteps) ?? d.expandSteps
         announce = try c.decodeIfPresent(Bool.self, forKey: .announce) ?? d.announce
         holdDuringCalls = try c.decodeIfPresent(Bool.self, forKey: .holdDuringCalls) ?? d.holdDuringCalls
-        holdDuringCalendarEvents = try c.decodeIfPresent(Bool.self, forKey: .holdDuringCalendarEvents) ?? d.holdDuringCalendarEvents
         focus = try c.decodeIfPresent(String.self, forKey: .focus) ?? d.focus
     }
 
