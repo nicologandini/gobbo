@@ -9,8 +9,7 @@ A small macOS menu bar app that reminds you to stretch and to drink water, witho
 Needs macOS 13 or later.
 
 1. Download the `.dmg` from [Releases](https://github.com/nicologandini/gobbo/releases/latest), open it, and drag Gobbo onto Applications.
-2. Open Gobbo. macOS blocks it the first time, because it isn't notarized by Apple.
-3. Go to **System Settings › Privacy & Security**, scroll down, and click **Open Anyway**. On macOS 13 and 14 you can also right-click Gobbo and choose **Open**.
+2. Open Gobbo from Applications. macOS blocks it, because it isn't notarized by Apple. [Allow it once](#if-macos-blocks-gobbo).
 
 Or build it yourself with the Xcode command line tools: `scripts/install.sh` puts it in `~/Applications` and opens it.
 
@@ -19,6 +18,25 @@ On first launch it also sets itself to open at login. You can turn that off in S
 To update, use **Settings › Check for updates…**. A downloaded Gobbo offers the latest release. One you built opens Terminal, pulls `main` into your clone, rebuilds, and restarts, so keep the clone where it is.
 
 To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it to the Trash. Its settings are in `~/Library/Application Support/Gobbo`.
+
+### If macOS blocks Gobbo
+
+Only do this for a copy you downloaded from [Releases](https://github.com/nicologandini/gobbo/releases/latest).
+
+On macOS 15 or later:
+
+1. Open Gobbo from Applications. macOS says it was not opened. Click **Done**, not **Move to Trash**.
+2. Open the Apple menu › **System Settings**.
+3. Click **Privacy & Security** in the sidebar.
+4. Scroll down to **Security**. Next to the message that Gobbo was blocked, click **Open Anyway**. The button is there for about an hour after step 1. If it's gone, open Gobbo again.
+5. Click **Open Anyway** again to confirm, then use Touch ID or your password.
+
+On macOS 13 or 14:
+
+1. In Applications, Control-click (or right-click) Gobbo and choose **Open**.
+2. Click **Open** again.
+
+macOS remembers your choice, so Gobbo opens normally from then on. You may need to do it again after downloading a new version. If **Open Anyway** never appears on a work or school Mac, your organization may not allow it.
 
 ## How it works
 
