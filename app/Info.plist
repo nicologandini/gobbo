@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>Gobbo</string>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.nicologandini.gobbo</string>
+	<key>CFBundleIconFile</key>
+	<string>Gobbo</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Gobbo</string>
+	<key>CFBundleDisplayName</key>
+	<string>Gobbo</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Gobbo checks whether you're in a meeting right now so it can hold reminders until you're free. It never changes your calendar.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Gobbo checks whether you're in a meeting right now so it can hold reminders until you're free. It never changes your calendar.</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

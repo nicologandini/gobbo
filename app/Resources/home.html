@@ -1,0 +1,97 @@
+<!doctype html>
+<!--
+  The Gobbo window. Swift calls window.home(state, animate) each time it opens or changes:
+     state = { done, status, statusKind }   "2 stretches, 1 glass today", "Next stretch around 3:40 PM", "on" | "paused" | "hold"
+  JS -> Swift: webkit.messageHandlers.home.postMessage({ action: "stretch" | "water" | "intro" | "close" })
+  Open in a browser for a demo.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #FFF9EC; --fg: #2B2420; --muted: #6B625C; --faint: #9A918A; --edge: #2B2420; --shadow: rgba(43, 36, 32, .28);
+    --green: #3F7D4E; --green-bg: #E9F1DC; --blue: #2F78AD; --blue-bg: #E0EEF6; --on: #FFFFFF; --warn: #D29A2E; --line: rgba(43, 36, 32, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1D1917; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680; --edge: #0E0C0B; --shadow: rgba(0, 0, 0, .5);
+      --green: #9CCB74; --green-bg: #2F3829; --blue: #83C4EE; --blue-bg: #253541; --on: #1E2419; --warn: #E8B85C; --line: rgba(255, 255, 255, .1);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg); overflow: hidden; display: flex; flex-direction: column; padding: 40px 36px 24px;
+    font: 13px/18px ui-rounded, "SF Pro Rounded", -apple-system, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; cursor: default;
+  }
+  body:not(.shown) > * { visibility: hidden; }   /* blank until Swift hands over the state */
+  h1 { margin: 0; text-align: center; font-size: 48px; line-height: 50px; font-weight: 900; letter-spacing: -.02em; }
+  .tagline { text-align: center; margin-top: 4px; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .stage { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .slot {
+    font: inherit; color: inherit; text-align: left; display: flex; align-items: center; gap: 12px; height: 178px; padding: 0 18px 0 12px;
+    border: 2px solid var(--edge); border-radius: 16px; background: var(--green-bg); box-shadow: 4px 4px 0 var(--shadow);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .slot.water { background: var(--blue-bg); }
+  .slot:hover { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 var(--shadow); }
+  .slot:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--shadow); }
+  .slot img { flex: none; width: 124px; height: 124px; }
+  .slot b { display: block; font-size: 20px; line-height: 24px; font-weight: 800; }
+  .slot span { display: block; color: var(--muted); }
+  .slot i {
+    display: inline-block; margin-top: 10px; padding: 3px 10px; font-style: normal; font-weight: 700; border: 2px solid var(--edge);
+    border-radius: 9px; background: var(--green); color: var(--on); white-space: nowrap;
+  }
+  .slot.water i { background: var(--blue); }
+  footer { margin-top: auto; padding-top: 14px; border-top: 2px dashed var(--line); display: flex; align-items: center; gap: 10px; }
+  .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+  .dot[data-kind="paused"] { background: var(--warn); }
+  .dot[data-kind="hold"] { background: var(--faint); }
+  .status { flex: 1; color: var(--muted); }
+  .status b { display: block; color: var(--fg); }
+  #intro { font: inherit; font-weight: 700; height: 28px; padding: 0 12px; border: 2px solid var(--edge); border-radius: 9px; background: transparent; color: var(--fg); }
+  button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .enter .slot { animation: pop .45s cubic-bezier(.3, 1.45, .5, 1) both; }
+    .enter .slot.water { animation-delay: .1s; }
+    @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.9); } }
+  }
+</style>
+</head>
+<body>
+  <header><h1>Gobbo</h1><div class="tagline">Stretch, drink, repeat.</div></header>
+  <div class="stage">
+    <button class="slot" data-action="stretch"><img alt="" src="figures/gobbo/idle.svg" data-who="gobbo"><div><b>Gobbo</b><span>Looks after your back. Badly needs to himself.</span><i>Stretch now</i></div></button>
+    <button class="slot water" data-action="water"><img alt="" src="figures/goccia/idle.svg" data-who="goccia"><div><b>Goccia</b><span>Looks after your water. Dries out without you.</span><i>Drink now</i></div></button>
+  </div>
+  <footer><div class="dot" id="dot"></div><div class="status"><span id="status"></span><b id="done"></b></div><button id="intro">Intro</button></footer>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.home;
+  const send = (action) => native ? native.postMessage({ action }) : console.log("home ->", action);
+
+  window.home = function (s, animate) {
+    $("status").textContent = s.status || "";
+    $("done").textContent = s.done || "";
+    $("dot").dataset.kind = s.statusKind || "on";
+    document.body.classList.add("shown");
+    if (animate) document.body.classList.add("enter");
+  };
+  document.querySelectorAll(".slot").forEach((b) => {
+    const img = b.querySelector("img"), pose = (p) => { img.src = `figures/${img.dataset.who}/${p}.svg`; };
+    b.addEventListener("mouseenter", () => pose("wave"));
+    b.addEventListener("mouseleave", () => pose("idle"));
+    b.addEventListener("click", () => send(b.dataset.action));
+  });
+  $("intro").addEventListener("click", () => send("intro"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" || (e.metaKey && e.key === "w")) send("close");
+  });
+  if (!native) window.home({ done: "2 stretches, 1 glass today", status: "Next stretch around 3:40 PM · Next water around 4:10 PM", statusKind: "on" }, true);
+</script>
+</body>
+</html>

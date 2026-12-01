@@ -1,0 +1,261 @@
+<!doctype html>
+<!--
+  The walk across the top of the screen. Swift moves the (small) window along; this page animates the
+  mascot inside it: Gobbo straightens up as he goes, Goccia dries out, stops for a sip, and plumps up.
+
+  window.walk({ kind, seconds, doneToday, snoozeMinutes })   start, "stretch" or "water"
+  window.leave(reason)   done | snoozed | closed. Says goodbye (done, snoozed), fades, posts "gone".
+
+  JS -> Swift: webkit.messageHandlers.gobbo.postMessage(
+     { action: "open" | "done" | "snooze" }
+     { action: "hover", value }          pointer on the mascot or bubble: everyone holds still
+     { action: "gone" }
+  )
+  Motion is stepped, like paper stop motion, which also means few repaints. Open in a browser for a demo.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root { --ink: #2B2420; --paper: #FFF9EC; --green: #3F7D4E; --blue: #2F78AD; --D: 22s; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font: 13px/17px ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; color: var(--ink);
+    -webkit-user-select: none; user-select: none; cursor: default;
+  }
+  #all { position: absolute; inset: 0; width: 316px; height: 150px; transition: opacity .25s; }
+  #all.off { opacity: 0; }
+  svg { position: absolute; right: 16px; top: 4px; width: 130px; height: 146px; overflow: visible; }
+  body[data-kind="stretch"] #goccia, body[data-kind="water"] #gobbo { display: none; }
+
+  .bubble {
+    position: absolute; right: 140px; top: 26px; width: 168px; padding: 9px 12px 10px; text-align: center; font-weight: 700;
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 3px 3px 0 rgba(43, 36, 32, .28);
+  }
+  .bubble::after {
+    content: ""; position: absolute; right: -7px; top: 22px; width: 11px; height: 11px; background: var(--paper);
+    border: 2px solid var(--ink); border-left: 0; border-bottom: 0; transform: rotate(45deg);
+  }
+  .row { display: flex; gap: 6px; justify-content: center; margin-top: 7px; }
+  button {
+    font: inherit; font-size: 12px; height: 24px; padding: 0 10px; border-radius: 9px; border: 2px solid var(--ink);
+    background: #FFFFFF; color: var(--ink); line-height: 1; white-space: nowrap;
+  }
+  button.go { background: var(--green); color: #FFFFFF; }
+  body[data-kind="water"] button.go { background: var(--blue); }
+  button:hover { filter: brightness(1.07); }
+  button:active { transform: translate(1px, 1px); }
+  button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .bye .row { display: none; }
+
+  /* Every moving part turns around a joint given in SVG units. The white paper edge is a fat copy underneath. */
+  svg g, svg ellipse, svg path { transform-box: view-box; }
+  .edge * { stroke: #FFFFFF !important; fill: #FFFFFF !important; }
+  .edge .shape { stroke-width: 10px; }
+  .edge .limb { stroke-width: 13px; }
+  .edge .tiny { display: none; }
+  .shape { stroke: var(--ink); stroke-width: 2.6; stroke-linejoin: round; }
+  .limb { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+  .line { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  .anim { animation-fill-mode: both; animation-duration: var(--D); animation-timing-function: steps(40, end); }
+  .leg { animation: step .9s steps(6, end) infinite alternate; transform-origin: 60px 98px; }
+  .leg.b { animation-delay: -.9s; }
+  @keyframes step { from { transform: rotate(24deg); } to { transform: rotate(-24deg); } }
+  .bob { animation: bob .45s steps(3, end) infinite alternate; }
+  @keyframes bob { to { transform: translateY(-3px); } }
+
+  /* Gobbo: from folded over to standing tall, done by 85% so he struts the rest. */
+  .g-torso { animation-name: unfold; transform-origin: 60px 98px; }
+  @keyframes unfold { 0%, 10% { transform: rotate(46deg); } 85%, 100% { transform: rotate(0); } }
+  .g-head { animation-name: lift; transform-origin: 60px 54px; }
+  @keyframes lift { 0%, 10% { transform: translate(6px, 12px) rotate(-24deg); } 85%, 100% { transform: none; } }
+  .g-hump { animation-name: shrink; transform-origin: 46px 70px; }
+  @keyframes shrink { 0%, 10% { transform: scale(1); } 80%, 100% { transform: scale(.25); } }
+  .g-arm { animation-name: dangle; transform-origin: 62px 66px; }
+  @keyframes dangle { 0%, 10% { transform: rotate(-46deg); } 85%, 100% { transform: rotate(12deg); } }
+  .g-skin { animation-name: skin; fill: #8FBF5A; }
+  @keyframes skin { 0%, 10% { fill: #9A9B62; } 85%, 100% { fill: #8FBF5A; } }
+  .sad { animation-name: out; } .glad { animation-name: in; }
+  @keyframes out { 0%, 58% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  @keyframes in { 0%, 58% { opacity: 0; } 60%, 100% { opacity: 1; } }
+  .spark { animation-name: late; }
+  @keyframes late { 0%, 84% { opacity: 0; } 86%, 100% { opacity: 1; } }
+
+  /* Goccia: shrivelled, stops at 42% for a sip (Swift holds the window from 42% to 64%), then plump. */
+  .w-body { animation-name: plump; transform-origin: 60px 104px; }
+  @keyframes plump {
+    0%, 50% { transform: scale(.66, .8) rotate(9deg); } 60% { transform: scale(1.12, 1.06); } 65%, 100% { transform: none; }
+  }
+  .w-skin { animation-name: wet; fill: #58A9DD; }
+  @keyframes wet { 0%, 48% { fill: #CDB89A; } 60%, 100% { fill: #58A9DD; } }
+  body[data-kind="water"] .sad { animation-name: wout; } body[data-kind="water"] .glad { animation-name: win; }
+  @keyframes wout { 0%, 54% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  @keyframes win { 0%, 54% { opacity: 0; } 56%, 100% { opacity: 1; } }
+  .w-glass { animation-name: sip; transform-origin: 76px 78px; }
+  @keyframes sip {
+    0%, 41% { opacity: 0; transform: rotate(30deg); } 43% { opacity: 1; transform: rotate(30deg); }
+    47%, 57% { opacity: 1; transform: rotate(-14deg); } 62% { opacity: 1; transform: rotate(30deg); } 64%, 100% { opacity: 0; transform: rotate(30deg); }
+  }
+  .w-fill { animation-name: drain; transform-origin: 84px 66px; }
+  @keyframes drain { 0%, 47% { transform: none; } 58%, 100% { transform: scaleY(.1); } }
+  .w-arm { animation-name: rest; }
+  @keyframes rest { 0%, 41% { opacity: 1; } 43%, 62% { opacity: 0; } 64%, 100% { opacity: 1; } }
+  body.sipping .leg, body.sipping .bob { animation-play-state: paused; }
+
+  body.hold *, body.bye .leg { animation-play-state: paused !important; }
+  .hop { animation: hop .6s ease-in-out 2; }
+  @keyframes hop { 40% { transform: translateY(-14px); } }
+
+  html.demo { background: #DCE5EA; }
+</style>
+</head>
+<body data-kind="stretch">
+<div id="all" class="off">
+  <div class="bubble"><div id="say" aria-live="polite"></div>
+    <div class="row"><button class="go" id="go"></button><button id="snooze">Snooze</button></div></div>
+
+  <svg id="gobbo" viewBox="0 0 120 135" role="img" aria-label="Gobbo"><g class="rig">
+    <g class="leg"><path class="limb" d="M62 96 L62 124 L68 125"/></g>
+    <g class="leg b"><path class="limb" d="M58 96 L58 124 L64 125"/></g>
+    <g class="bob">
+    <g class="anim g-torso">
+      <ellipse class="shape anim g-hump" cx="43" cy="64" rx="22" ry="20" fill="#356B43"/>
+      <path class="shape" d="M46 54 L72 54 Q77 78 76 96 Q75 102 68 102 L50 102 Q43 102 42 96 Q42 74 46 54 Z" fill="#3F7D4E"/>
+      <path class="tiny" d="M42.6 90 L76 90" stroke="#6B4A2B" stroke-width="5" fill="none"/>
+      <rect class="tiny" x="58" y="86.5" width="7" height="7" rx="1.5" fill="#F2C94C"/>
+      <g class="anim g-head">
+        <path class="shape anim g-skin" d="M42 36 Q26 24 20 32 Q22 46 43 46 Z"/>
+        <path class="shape anim g-skin" d="M78 36 Q94 24 100 32 Q98 46 77 46 Z"/>
+        <path class="shape anim g-skin" d="M39 39 Q39 18 60 18 Q81 18 81 39 Q81 60 60 60 Q39 60 39 39 Z"/>
+        <path class="line" d="M55 18 Q51 10 56 6 M60 18 Q60 8 65 5 M65 18 Q69 11 75 11"/>
+        <g class="tiny anim sad">
+          <path class="line" d="M48 31 L58 34 M78 31 L69 34"/>
+          <circle cx="54" cy="38" r="2.4" fill="#2B2420"/><circle cx="73" cy="38" r="2.4" fill="#2B2420"/>
+          <path class="line" d="M56 54 Q63 48 71 54"/>
+          <circle cx="46" cy="47" r="2" fill="#6B7040"/><circle cx="50" cy="52" r="1.4" fill="#6B7040"/><circle cx="72" cy="25" r="1.8" fill="#6B7040"/>
+        </g>
+        <g class="tiny anim glad">
+          <circle cx="54" cy="36" r="3.4" fill="#2B2420"/><circle cx="73" cy="36" r="3.4" fill="#2B2420"/>
+          <circle cx="55.2" cy="34.6" r="1.1" fill="#FFFFFF"/><circle cx="74.2" cy="34.6" r="1.1" fill="#FFFFFF"/>
+          <circle cx="48" cy="45" r="3.6" fill="#F2A58A"/><circle cx="77" cy="45" r="3.2" fill="#F2A58A"/>
+          <path d="M55 48 Q63 59 71 48 Z" fill="#2B2420"/>
+        </g>
+        <ellipse class="tiny" cx="64" cy="43" rx="6.4" ry="4.6" fill="#5F8B35"/>
+      </g>
+      <g class="anim g-arm"><path class="limb" d="M61 66 Q66 78 63 90"/></g>
+    </g>
+    <path class="line tiny anim spark" d="M104 12 v9 M99.5 16.5 h9 M14 10 v7 M10.5 13.5 h7 M108 62 v7 M104.5 65.5 h7" style="stroke:#F2A93B"/>
+    </g>
+  </g></svg>
+
+  <svg id="goccia" viewBox="0 0 120 135" role="img" aria-label="Goccia"><g class="rig">
+    <g class="leg"><path class="limb" d="M63 98 L63 124 L69 125"/></g>
+    <g class="leg b"><path class="limb" d="M57 98 L57 124 L63 125"/></g>
+    <g class="bob">
+    <g class="anim w-body">
+      <path class="limb" d="M34 78 Q26 86 30 96"/>
+      <path class="shape anim w-skin" d="M63 8 Q62 20 74 34 Q90 52 90 74 Q90 104 60 104 Q30 104 30 74 Q30 52 46 34 Q60 20 63 8 Z"/>
+      <g class="tiny anim sad">
+        <path class="line" d="M44 46 l5 6 -3 6 5 5 M78 82 l-5 5 4 5 -3 5 M42 86 l6 2 1 6 M68 26 l-4 6 5 5" style="stroke:#8B765A;stroke-width:2"/>
+        <path class="line" d="M50 60 l7 5 M50 65 l7 -5 M70 60 l7 5 M70 65 l7 -5"/>
+        <path class="line" d="M54 78 Q64 72 74 78"/>
+        <path d="M60 76 L70 76 L70 85 Q65 91 60 85 Z" fill="#E58B86" stroke="#2B2420" stroke-width="1.8"/>
+      </g>
+      <g class="tiny anim glad">
+        <path d="M38 72 Q39 54 50 43" fill="none" stroke="#A9D8F3" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="55" cy="64" r="3.6" fill="#2B2420"/><circle cx="75" cy="64" r="3.6" fill="#2B2420"/>
+        <circle cx="56.3" cy="62.5" r="1.2" fill="#FFFFFF"/><circle cx="76.3" cy="62.5" r="1.2" fill="#FFFFFF"/>
+        <circle cx="48" cy="74" r="4" fill="#F2A58A"/><circle cx="82" cy="74" r="4" fill="#F2A58A"/>
+        <path d="M57 74 Q65 87 73 74 Z" fill="#2B2420"/>
+      </g>
+      <g class="anim w-arm"><path class="limb" d="M86 78 Q95 86 91 97"/></g>
+    </g>
+    <g class="anim w-glass">
+      <path class="limb" d="M80 88 Q98 92 92 78"/>
+      <path class="shape" d="M80 50 L100 50 L97 76 L83 76 Z" fill="#EAF6FC"/>
+      <g class="tiny"><path class="anim w-fill" d="M81 56 L99 56 L96.3 75 L83.7 75 Z" fill="#58A9DD" style="transform-origin:90px 75px"/></g>
+      <circle cx="92" cy="77" r="4.4" fill="#2B2420"/>
+    </g>
+    </g>
+  </g></svg>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.gobbo;
+  const send = (msg) => native ? native.postMessage(msg) : demo(msg);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let p = {}, leaving = false, stops = [], clock = 0, ticker = null;
+
+  // The paper edge: a fat white copy of each mascot behind it, running the same animations.
+  document.querySelectorAll(".rig").forEach((rig) => {
+    const edge = rig.cloneNode(true);
+    edge.classList.add("edge");
+    rig.parentNode.insertBefore(edge, rig);
+  });
+
+  window.walk = function (payload) {
+    p = payload;
+    leaving = false;
+    const water = p.kind === "water";
+    document.body.className = "";
+    document.body.dataset.kind = p.kind;
+    document.documentElement.style.setProperty("--D", `${p.seconds}s`);
+    $("say").textContent = water ? "So... thirsty..." : "Oof, my back...";
+    $("go").textContent = water ? "Drank it" : "Stretch";
+    $("all").classList.remove("off");
+    // What to say and when, as fractions of the walk. Counted here so it holds along with everything else.
+    stops = water ? [[0.42, () => { document.body.classList.add("sipping"); $("say").textContent = "Glug glug..."; }],
+                     [0.64, () => { document.body.classList.remove("sipping"); $("say").textContent = "Your turn! Drink up."; }]]
+                  : [[0.3, () => { $("say").textContent = "Sit like this much?"; }],
+                     [0.62, () => { $("say").textContent = "Ahh, better. Your turn!"; }]];
+    clock = 0;
+    clearInterval(ticker);
+    ticker = setInterval(() => {
+      if (document.body.classList.contains("hold") || leaving) return;
+      clock += 0.25;
+      while (stops.length && clock >= stops[0][0] * p.seconds) stops.shift()[1]();
+    }, 250);
+  };
+
+  window.leave = async function (reason) {
+    if (leaving) return;
+    leaving = true;
+    clearInterval(ticker);
+    document.body.classList.add("bye");
+    document.body.classList.remove("hold");
+    if (reason === "done") {
+      const n = (p.doneToday || 0) + 1;
+      $("say").textContent = p.kind === "water" ? `Cheers! ${n} ${n === 1 ? "glass" : "glasses"} today.` : `Nice! ${n} today.`;
+      document.querySelectorAll("svg").forEach((s) => s.classList.add("hop"));
+      await wait(1500);
+    }
+    if (reason === "snoozed") { $("say").textContent = `Back in ${Math.round(p.snoozeMinutes || 10)} min.`; await wait(1100); }
+    $("all").classList.add("off");
+    await wait(280);
+    send({ action: "gone" });
+  };
+
+  const hold = (on) => { if (!leaving) { document.body.classList.toggle("hold", on); send({ action: "hover", value: on }); } };
+  document.documentElement.addEventListener("mouseenter", () => hold(true));
+  document.documentElement.addEventListener("mouseleave", () => hold(false));
+  const go = () => { if (!leaving) send({ action: p.kind === "water" ? "done" : "open" }); };
+  $("go").addEventListener("click", go);
+  document.querySelectorAll("svg").forEach((s) => s.addEventListener("click", go));
+  $("snooze").addEventListener("click", () => { if (!leaving) send({ action: "snooze" }); });
+
+  // Browser preview: #water for Goccia, click to act.
+  function demo(msg) {
+    console.log("walk ->", msg);
+    if (msg.action === "done") window.leave("done");
+    if (msg.action === "snooze") window.leave("snoozed");
+  }
+  if (!native) {
+    document.documentElement.classList.add("demo");
+    window.walk({ kind: location.hash === "#water" ? "water" : "stretch", seconds: 22, doneToday: 1, snoozeMinutes: 10 });
+  }
+</script>
+</body>
+</html>
