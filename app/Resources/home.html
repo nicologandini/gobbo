@@ -1,0 +1,153 @@
+<!doctype html>
+<!--
+  The Gobbo window. Swift calls window.home(state, animate) each time it opens or changes:
+     state = { done, status, statusKind, mascots, names }   "2 stretches, 1 glass today", "Next stretch around 3:40 PM", "on" | "paused" | "hold"
+  JS -> Swift: webkit.messageHandlers.home.postMessage({ action: "stretch" | "water" | "intro" | "settings" | "close" })
+  Open in a browser for a demo.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #FFFCF9; --stage: #F8F0E6; --fg: #2B2420; --muted: #6B625C; --faint: #9A918A;
+    --accent: #3F7D4E; --bar: #3F7D4E; --ok: #3E9B5B; --warn: #D29A2E; --water: #2F78AD; --line: rgba(43, 36, 32, 0.08);
+    --btn: #F1EBE6; --btn-hover: #E9E1DB; --primary: #2B2420; --primary-hover: #3D332D; --on-primary: #FFFFFF;
+    --spot: rgba(255, 255, 255, 0.95); --floor: rgba(43, 36, 32, 0.16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1D1917; --stage: #2A2421; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680;
+      --accent: #9CCB74; --bar: #9CCB74; --ok: #6CCB8A; --warn: #E8B85C; --water: #83C4EE; --line: rgba(255, 255, 255, 0.07);
+      --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF; --on-primary: #221E1C;
+      --spot: rgba(255, 240, 225, 0.14); --floor: rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1D1917; --stage: #2A2421; --fg: #F6F1EE; --muted: #BDB4AE; --faint: #8F8680;
+    --accent: #9CCB74; --bar: #9CCB74; --ok: #6CCB8A; --warn: #E8B85C; --water: #83C4EE; --line: rgba(255, 255, 255, 0.07);
+    --btn: #37302D; --btn-hover: #433A36; --primary: #F6F1EE; --primary-hover: #FFFFFF; --on-primary: #221E1C;
+    --spot: rgba(255, 240, 225, 0.14); --floor: rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg); overflow: hidden;
+    font: 13px/18px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none; cursor: default;
+    display: flex; flex-direction: column; padding: 46px 36px 26px;
+  }
+  body:not(.shown) > * { visibility: hidden; }   /* blank until Swift hands over the state */
+  header { text-align: center; }
+  h1 { margin: 0; font-size: 46px; line-height: 50px; font-weight: 800; letter-spacing: -0.035em; }
+  .tagline { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--muted); }
+
+  .stage {
+    margin-top: 24px; border-radius: 22px; background: var(--stage); padding: 12px 10px 14px;
+    display: grid; grid-template-columns: repeat(2, 1fr);
+  }
+  .slot {
+    position: relative; font: inherit; color: inherit; background: none; border: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; border-radius: 16px;
+  }
+  .pad { position: relative; width: 122px; height: 126px; display: grid; place-items: center; }
+  .spot {
+    position: absolute; inset: 6px 10px 0; border-radius: 50%; opacity: 0;
+    background: radial-gradient(closest-side, var(--spot), transparent); transition: opacity .3s ease;
+  }
+  .slot:hover .spot { opacity: 1; }
+  .floor { position: absolute; bottom: 9px; width: 62px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, var(--floor), transparent); }
+  .lift { position: relative; transition: transform .35s cubic-bezier(.3, 1.45, .5, 1); }
+  .slot:hover .lift { transform: translateY(-4px); }
+  .slot img {
+    display: block; width: 110px; height: 110px; transform-origin: 50% 90%;
+    animation: idle var(--idle, 3.4s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @keyframes idle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-2px) rotate(-1.4deg); }
+    50% { transform: translateY(0) rotate(0deg); }
+    75% { transform: translateY(-2px) rotate(1.4deg); }
+  }
+  .name { margin-top: 4px; font-size: 14px; line-height: 18px; font-weight: 700; transition: color .2s ease; }
+  .slot:hover .name { color: var(--accent); }
+  .slot.water:hover .name { color: var(--water); }
+  .title { font-size: 11.5px; line-height: 15px; color: var(--faint); }
+  footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--muted); min-width: 0; }
+  .status i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .status[data-kind="paused"] i { background: var(--warn); }
+  .status[data-kind="hold"] i { background: var(--faint); }
+  .status b { color: var(--fg); font-weight: 600; }
+  .spacer { flex: 1; }
+  button.b {
+    font: inherit; font-weight: 590; height: 28px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: var(--btn); color: var(--fg); white-space: nowrap;
+    transition: background-color .15s ease, transform .16s cubic-bezier(.3, 1.45, .5, 1);
+  }
+  button.b:hover { background: var(--btn-hover); }
+  button.b:active, .slot:active .lift { transform: scale(.95); transition: background-color .15s ease, transform .07s ease-out; }
+  button.b.primary { background: var(--primary); color: var(--on-primary); }
+  button.b.primary:hover { background: var(--primary-hover); }
+  button:focus-visible { outline: 2px solid var(--bar); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) { .slot img { animation: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .enter .slot { animation: pop .45s cubic-bezier(.3, 1.45, .5, 1) both; }
+    .enter .slot.water { animation-delay: .07s; }
+    @keyframes pop { from { opacity: 0; transform: translateY(22px) scale(.86); } }
+  }
+</style>
+</head>
+<body>
+  <header><h1>Gobbo</h1><div class="tagline">Stretch, drink, repeat.</div></header>
+  <div class="stage">
+    <button class="slot" data-action="stretch"><div class="pad"><div class="spot"></div><div class="floor"></div><div class="lift"><img alt="" src="figures/nonno/idle.svg" data-who="nonno" style="--idle: 3.4s"></div></div>
+      <div class="name">Nonno</div><div class="title">your back</div></button>
+    <button class="slot water" data-action="water"><div class="pad"><div class="spot"></div><div class="floor"></div><div class="lift"><img alt="" src="figures/cactus/idle.svg" data-who="cactus" style="--idle: 3s; --delay: -1.7s"></div></div>
+      <div class="name">Cactus</div><div class="title">your water</div></button>
+  </div>
+  <footer>
+    <div class="status" id="state"><i></i><div><span id="status"></span><br><b id="done"></b></div></div>
+    <div class="spacer"></div>
+    <button class="b" id="settings">Settings</button>
+    <button class="b" id="intro">Intro</button>
+    <button class="b" id="water">Drink</button>
+    <button class="b primary" id="stretch">Stretch</button>
+  </footer>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const native = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.home;
+  const send = (action) => native ? native.postMessage({ action }) : console.log("home ->", action);
+
+  window.home = function (s, animate) {
+    $("status").textContent = s.status || "";
+    $("done").textContent = s.done || "";
+    $("state").dataset.kind = s.statusKind || "on";
+    document.querySelectorAll(".slot").forEach((b, i) => {
+      const img = b.querySelector("img");
+      if (!s.mascots || img.dataset.who === s.mascots[i]) return;
+      img.dataset.who = s.mascots[i];
+      img.src = `figures/${s.mascots[i]}/idle.svg`;
+      b.querySelector(".name").textContent = s.names[i];
+    });
+    document.body.classList.add("shown");
+    if (animate) document.body.classList.add("enter");
+  };
+  document.querySelectorAll(".slot").forEach((b) => {
+    const img = b.querySelector("img"), pose = (p) => { img.src = `figures/${img.dataset.who}/${p}.svg`; };
+    b.addEventListener("mouseenter", () => pose("wave"));
+    b.addEventListener("mouseleave", () => pose("idle"));
+    b.addEventListener("click", () => send(b.dataset.action));
+  });
+  ["stretch", "water", "settings"].forEach((a) => $(a).addEventListener("click", () => send(a)));
+  $("intro").addEventListener("click", () => send("intro"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" || (e.metaKey && e.key === "w")) send("close");
+  });
+  if (!native) window.home({ done: "2 stretches, 1 glass today", status: "Next stretch around 3:40 PM · Next water around 4:10 PM", statusKind: "on" }, true);
+</script>
+</body>
+</html>

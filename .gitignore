@@ -1,0 +1,16 @@
+.DS_Store
+app/.build/
+app/build/
+app/.swiftpm/
+xcuserdata/
+.claude/
+__pycache__/
+
+# Never commit signing material or local secrets
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision

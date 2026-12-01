@@ -1,0 +1,61 @@
+<svg overflow="visible" data-character="don-mask" xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none" stroke="#E9E5DA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" data-figure="drink"><defs><filter id="paper-p36" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="o"/><feFlood flood-color="#3A2A20"/><feComposite in2="o" operator="in" result="outline"/><feMorphology in="SourceAlpha" operator="dilate" radius="4.2" result="d"/><feFlood flood-color="#FFFFFF"/><feComposite in2="d" operator="in" result="edge"/><feOffset in="d" dx="1.8" dy="2.8" result="so"/><feFlood flood-color="#3A2A20" flood-opacity="0.26"/><feComposite in2="so" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="edge"/><feMergeNode in="outline"/></feMerge></filter></defs><g data-part="paper" filter="url(#paper-p36)">
+  
+  <g data-part="legs">
+    <path d="M43 58 Q42 71 40 83"/>
+    <path d="M53 58 Q54 71 56 83"/>
+    <ellipse cx="38" cy="85" rx="4.5" ry="2.6" fill="#E9E5DA" stroke="none"/>
+    <ellipse cx="58" cy="85" rx="4.5" ry="2.6" fill="#E9E5DA" stroke="none"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="0.8s" repeatCount="indefinite"/>
+    <path d="M37 41 Q29 47 31 57"/>
+    <circle cx="31" cy="58.5" r="2.8" fill="#E9E5DA" stroke="none"/>
+    <path data-part="body" d="M35 29 L61 29 Q63 48 63 57 Q63 62 58 62 L38 62 Q33 62 33 57 Q33 48 35 29 Z" fill="#F6F3EA" stroke="none"/><path d="M48 44 L48 61" stroke="#CFC9BA" stroke-width="1.3"/><path d="M37 48 L44 45 M59 48 L52 45 M36.5 55 H43 M53 55 H59.5 M36.5 58 H43 M53 58 H59.5" stroke="#CFC9BA" stroke-width="1.1"/><path d="M52.5 49.6 h5" stroke="#1B1B1F" stroke-width="1.5"/><path d="M52.5 51.6 h3.2" stroke="#C23A3A" stroke-width="1.2"/>
+    <g data-part="head">
+      <animateTransform attributeName="transform" type="rotate" values="0 48 41;4 48 41;0 48 41;4 48 41;0 48 41" keyTimes="0;0.25;0.5;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.6s" repeatCount="indefinite"/>
+      <path d="M34 29 Q33 11 48 11 Q63 11 62 29 Q62 39 57 44 L39 44 Q34 39 34 29 Z" fill="#F6F3EA" stroke="#5A544A" stroke-width="1"/><path d="M39 41.6 Q48 45.4 57 41.6" stroke="#A39C8B" stroke-width="1.3"/><path d="M37.4 24 Q38.4 16 45 13.8" stroke="#FFFFFF" stroke-width="2.4"/><path d="M60 25 Q60 36 55.6 42 M40 42 Q45 44 51 42.6" stroke="#CFC9BA" stroke-width="1.3"/><circle cx="37" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="37" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="37" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/>
+      <g data-part="face" transform="translate(0 -0)"><path d="M37.8 27.8 Q42.2 24.4 46.6 26.2 Q44.2 29.8 42.2 29.4 Q40.2 29.8 37.8 27.8 Z" fill="#1F1613" stroke="#CFC9BA" stroke-width="1"/><ellipse cx="42.7" cy="27.4" rx="1.7" ry="1.1" fill="#F4EFE6" stroke="none"/><circle cx="43" cy="27.4" r=".85" fill="#1F1613" stroke="none"/><path d="M49.4 26.2 Q53.8 24.4 58.2 27.8 Q55.8 29.8 53.8 29.4 Q51.8 29.8 49.4 26.2 Z" fill="#1F1613" stroke="#CFC9BA" stroke-width="1"/><ellipse cx="54.3" cy="27.4" rx="1.7" ry="1.1" fill="#F4EFE6" stroke="none"/><circle cx="54.6" cy="27.4" r=".85" fill="#1F1613" stroke="none"/><path d="M48 17.4 L48 23.9 M37 31.4 Q43 33.4 48 30.4 Q53 33.4 59 31.4" stroke="#CFC9BA" stroke-width="1.1"/><path d="M44 35.4 l-3 .8 M44 37.6 l-3 .8 M44 39.8 l-3 .8 M52 35.4 l3 .8 M52 37.6 l3 .8 M52 39.8 l3 .8" stroke="#4A443B" stroke-width="1.1"/></g>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="24 59 41;0 59 41;0 59 41;0 59 41;24 59 41;24 59 41" keyTimes="0;0.2;0.35;0.65;0.85;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="3.2s" repeatCount="indefinite"/>
+      <path d="M59 41 Q72 42 67.5 34"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-20 66 33;0 66 33;-48 66 33;-48 66 33;-20 66 33;-20 66 33" keyTimes="0;0.2;0.35;0.65;0.85;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="3.2s" repeatCount="indefinite"/>
+        <path d="M60.5 20 L71.5 20 L70 34 L62 34 Z" fill="#E4F3FA" stroke="none"/>
+        <path d="M61 25 L71 25 L70 34 L62 34 Z" fill="#58A9DD" stroke="none"/>
+        <path d="M60.5 20 L62 34 L70 34 L71.5 20" stroke="#2B2420" stroke-width="1.5"/>
+      </g>
+      <circle cx="67.5" cy="33.5" r="2.8" fill="#E9E5DA" stroke="none"/>
+    </g>
+  </g>
+</g>
+  
+  <g data-part="legs">
+    <path d="M43 58 Q42 71 40 83"/>
+    <path d="M53 58 Q54 71 56 83"/>
+    <ellipse cx="38" cy="85" rx="4.5" ry="2.6" fill="#E9E5DA" stroke="none"/>
+    <ellipse cx="58" cy="85" rx="4.5" ry="2.6" fill="#E9E5DA" stroke="none"/>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -1.5;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="0.8s" repeatCount="indefinite"/>
+    <path d="M37 41 Q29 47 31 57"/>
+    <circle cx="31" cy="58.5" r="2.8" fill="#E9E5DA" stroke="none"/>
+    <path data-part="body" d="M35 29 L61 29 Q63 48 63 57 Q63 62 58 62 L38 62 Q33 62 33 57 Q33 48 35 29 Z" fill="#F6F3EA" stroke="none"/><path d="M48 44 L48 61" stroke="#CFC9BA" stroke-width="1.3"/><path d="M37 48 L44 45 M59 48 L52 45 M36.5 55 H43 M53 55 H59.5 M36.5 58 H43 M53 58 H59.5" stroke="#CFC9BA" stroke-width="1.1"/><path d="M52.5 49.6 h5" stroke="#1B1B1F" stroke-width="1.5"/><path d="M52.5 51.6 h3.2" stroke="#C23A3A" stroke-width="1.2"/>
+    <g data-part="head">
+      <animateTransform attributeName="transform" type="rotate" values="0 48 41;4 48 41;0 48 41;4 48 41;0 48 41" keyTimes="0;0.25;0.5;0.75;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1;0.45 0 0.55 1" dur="1.6s" repeatCount="indefinite"/>
+      <path d="M34 29 Q33 11 48 11 Q63 11 62 29 Q62 39 57 44 L39 44 Q34 39 34 29 Z" fill="#F6F3EA" stroke="#5A544A" stroke-width="1"/><path d="M39 41.6 Q48 45.4 57 41.6" stroke="#A39C8B" stroke-width="1.3"/><path d="M37.4 24 Q38.4 16 45 13.8" stroke="#FFFFFF" stroke-width="2.4"/><path d="M60 25 Q60 36 55.6 42 M40 42 Q45 44 51 42.6" stroke="#CFC9BA" stroke-width="1.3"/><circle cx="37" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="37" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="37" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="38.7" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="37" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="38.8" r="0.4" fill="#B5AE9D" stroke="none"/><circle cx="40.4" cy="40.6" r="0.4" fill="#B5AE9D" stroke="none"/>
+      <g data-part="face" transform="translate(0 -0)"><path d="M37.8 27.8 Q42.2 24.4 46.6 26.2 Q44.2 29.8 42.2 29.4 Q40.2 29.8 37.8 27.8 Z" fill="#1F1613" stroke="#CFC9BA" stroke-width="1"/><ellipse cx="42.7" cy="27.4" rx="1.7" ry="1.1" fill="#F4EFE6" stroke="none"/><circle cx="43" cy="27.4" r=".85" fill="#1F1613" stroke="none"/><path d="M49.4 26.2 Q53.8 24.4 58.2 27.8 Q55.8 29.8 53.8 29.4 Q51.8 29.8 49.4 26.2 Z" fill="#1F1613" stroke="#CFC9BA" stroke-width="1"/><ellipse cx="54.3" cy="27.4" rx="1.7" ry="1.1" fill="#F4EFE6" stroke="none"/><circle cx="54.6" cy="27.4" r=".85" fill="#1F1613" stroke="none"/><path d="M48 17.4 L48 23.9 M37 31.4 Q43 33.4 48 30.4 Q53 33.4 59 31.4" stroke="#CFC9BA" stroke-width="1.1"/><path d="M44 35.4 l-3 .8 M44 37.6 l-3 .8 M44 39.8 l-3 .8 M52 35.4 l3 .8 M52 37.6 l3 .8 M52 39.8 l3 .8" stroke="#4A443B" stroke-width="1.1"/></g>
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="24 59 41;0 59 41;0 59 41;0 59 41;24 59 41;24 59 41" keyTimes="0;0.2;0.35;0.65;0.85;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="3.2s" repeatCount="indefinite"/>
+      <path d="M59 41 Q72 42 67.5 34"/>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-20 66 33;0 66 33;-48 66 33;-48 66 33;-20 66 33;-20 66 33" keyTimes="0;0.2;0.35;0.65;0.85;1" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1;0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="3.2s" repeatCount="indefinite"/>
+        <path d="M60.5 20 L71.5 20 L70 34 L62 34 Z" fill="#E4F3FA" stroke="none"/>
+        <path d="M61 25 L71 25 L70 34 L62 34 Z" fill="#58A9DD" stroke="none"/>
+        <path d="M60.5 20 L62 34 L70 34 L71.5 20" stroke="#2B2420" stroke-width="1.5"/>
+      </g>
+      <circle cx="67.5" cy="33.5" r="2.8" fill="#E9E5DA" stroke="none"/>
+    </g>
+  </g>
+</svg>
