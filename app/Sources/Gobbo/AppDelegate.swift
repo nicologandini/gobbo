@@ -124,9 +124,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func homeState() -> [String: Any] {
         let s = status()
+        var c = store.config()
+        if c.look == "random" { c.look = "biker" }   // the window shouldn't change clothes on every update
         return [
             "status": s.lines.joined(separator: " · "), "statusKind": s.kind,
             "done": doneToday(),
+            "mascots": Kind.allCases.map { c.mascot($0) },
+            "names": c.pack == "don" ? ["Don", "Don"] : ["Nonno", "Cactus"],
         ]
     }
 
@@ -144,7 +148,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Stretch now", #selector(stretchNow)))
         menu.addItem(item("Drink now", #selector(drinkNow)))
-        menu.addItem(item("Say hi to Nonno", #selector(showWelcome)))
+        menu.addItem(item("Say hi to \(store.config().pack == "don" ? "Don" : "Nonno")", #selector(showWelcome)))
         menu.addItem(.separator())
         menu.addItem(settingsMenu())
         menu.addItem(.separator())
@@ -182,6 +186,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .separator(),
             submenu("Snooze for", choices([5, 10, 15, 30], current: c.snoozeMinutes, label: minutes) { v in
                 self.update { $0.snoozeMinutes = v }
+            }),
+            submenu("Appearance", [
+                option("Nonno and Cactus", checked: c.pack != "don") { self.update { $0.pack = "nonno" } },
+                option("Don", checked: c.pack == "don") { self.update { $0.pack = "don" } },
+                .separator(),
+                info("Don's look"),
+            ] + (Config.looks + [("random", "Random each time")]).map { id, title in
+                option(title, checked: c.pack == "don" && c.look == id) { self.update { $0.pack = "don"; $0.look = id } }
             }),
             submenu("Style", [("walk", "Walk across the screen"), ("card", "Notification card")].map { id, title in
                 option(title, checked: c.style == id) { self.update { $0.style = id } }

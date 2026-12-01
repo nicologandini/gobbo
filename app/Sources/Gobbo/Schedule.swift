@@ -2,9 +2,6 @@ import Foundation
 
 enum Kind: String, CaseIterable {
     case stretch, water
-
-    /// Who does the reminding, and their folder under figures/.
-    var mascot: String { self == .stretch ? "nonno" : "cactus" }
 }
 
 /// When the next card is due. Pure logic with no timers, so tests/main.swift can run it.

@@ -2,10 +2,11 @@
 <!--
   A mascot's visit to the top of the screen. The window starts at the left screen edge, which plays the
   part of a door: the mascot peeks out from behind it for 5 seconds, then steps out.
-    stretch   Nonno walks to the other side (Swift moves the window), straightens up, tosses his cane and gets younger.
-    water     Cactus stays where it is, dried out, drinks a glass, blooms, and slips back.
+    stretch   The mascot walks to the other side (Swift moves the window). Nonno straightens up, tosses his cane
+              and gets younger on the way; Don just walks.
+    water     The mascot stays where it is, dried out, drinks a glass, perks up, and slips back.
 
-  window.walk({ kind, seconds })   start. `seconds` is the walk or the drink, without the peek and exit.
+  window.walk({ kind, seconds, who })   start. `who` is the mascot's folder under figures/. `seconds` is the walk or the drink, without the peek and exit.
   window.leave()                   fade out, then post "gone".
 
   JS -> Swift: webkit.messageHandlers.gobbo.postMessage(
@@ -26,11 +27,11 @@
   #all.off { opacity: 0; }
   .exit, .enter { position: absolute; inset: 0; }
   svg { position: absolute; left: 6px; top: 4px; width: 130px; height: 146px; overflow: visible; }
-  body[data-kind="stretch"] #cactus, body[data-kind="water"] #nonno { display: none; }
+  body:not([data-who="nonno"]) #nonno, body:not([data-who="cactus"]) #cactus, body:not([data-who="don"]) #don { display: none; }
 
   /* Peek, duck back, peek further, then out. */
   .enter { animation: peek var(--in) cubic-bezier(.3, .9, .3, 1) both; transform-origin: 20% 90%; --p1: -84px; --p2: -62px; }
-  body[data-kind="water"] .enter { --p1: -74px; --p2: -56px; }
+  body[data-who="cactus"] .enter { --p1: -74px; --p2: -56px; }
   @keyframes peek {
     0%, 4% { transform: translateX(-160px); }
     14%, 30% { transform: translateX(var(--p1)) rotate(7deg); }
@@ -121,6 +122,39 @@
   @keyframes bloom { 0%, 66% { transform: scale(0); } 76% { transform: scale(1.25); } 82%, 100% { transform: none; } }
 
   body.hold * { animation-play-state: paused !important; }
+  /* Don: one rig, two outfits. The white one hides the face, so it drinks through a straw. */
+  body { --top: #6F2130; --sleeve: #222226; --fore: #8B5A3F; --glove: #151517; --pants: #6F2130; --boots: #1B1B1F; --dry: #A08573; --wet: #8B5A3F; }
+  body[data-look="mask"] { --top: #F6F3EA; --sleeve: #F6F3EA; --fore: #F6F3EA; --pants: #F1EEE4; --boots: #E4DFD2; --glove: #FFFFFF; --dry: #D3C6A4; --wet: #F6F3EA; }
+  body[data-look="biker"] :is(.mask, .hooded), body[data-look="mask"] .biker { display: none; }
+  .top { fill: var(--top); } .pants { fill: var(--pants); } .boots { fill: var(--boots); }
+  .sleeve { stroke: var(--sleeve); } .fore { stroke: var(--fore); } .glove { stroke: var(--glove); }
+  .dread { fill: none; stroke: #1E1715; stroke-width: 7; stroke-linecap: round; }
+  .edge .dread { stroke-width: 16px; fill: none !important; }
+  .twist { fill: none; stroke: #4A3B33; stroke-width: 2; stroke-dasharray: 2.6 3; stroke-linecap: round; }
+  .studs { fill: none; stroke: #D9DCE2; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 0 5.2; }
+  .snaps { fill: none; stroke: #AEB4BE; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 9; }
+  .perf { fill: none; stroke: #B5AE9D; stroke-width: 1.2; stroke-linecap: round; stroke-dasharray: 0 2.2; }
+  .d-skin, .d-cloth { fill: var(--wet); }
+  .d-neck { fill: #75482F; }
+  body[data-kind="water"] :is(.d-skin, .d-cloth) { animation-name: refresh; }
+  @keyframes refresh { 0%, 38% { fill: var(--dry); } 62%, 100% { fill: var(--wet); } }
+  body[data-kind="stretch"] #don :is(.w-glass, .sad, .d-open, .spark) { display: none; }
+  body[data-kind="stretch"] #don :is(.glad, .d-down) { animation-name: none; }
+  .swing { transform-origin: 60px 68px; animation: swing .9s steps(6, end) 5s infinite alternate; }
+  .swing.b { animation-name: swing-b; }
+  @keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(7deg); } }
+  @keyframes swing-b { from { transform: rotate(9deg); } to { transform: rotate(-7deg); } }
+  body[data-kind="water"] .swing { animation: none; }
+  body[data-who="don"] .enter { --p1: -64px; --p2: -46px; }
+  body[data-kind="stretch"] #don .w-body { animation-name: none; }
+  body[data-kind="water"] #don .w-body { animation-name: perk; }
+  @keyframes perk { 0%, 46% { transform: scale(.84, .86) rotate(6deg); } 64% { transform: scale(1.08, 1.03); } 70%, 100% { transform: none; } }
+  .d-open { animation-name: late; } .d-down { animation-name: gone; }
+  @keyframes gone { 0%, 84% { opacity: 1; } 86%, 100% { opacity: 0; } }
+  body[data-kind="water"] .d-r { animation-name: busy; }
+  @keyframes busy { 0%, 12% { opacity: 1; } 14%, 76% { opacity: 0; } 78%, 100% { opacity: 1; } }
+  body[data-who="don"] .fingers i { background: var(--glove); outline: 1.5px solid var(--ink); }
+
   html.demo { background: #DCE5EA; }
 </style>
 </head>
@@ -191,6 +225,57 @@
     </g>
     </g>
   </g></svg>
+
+  <svg id="don" viewBox="0 0 120 135" role="img" aria-label="Don"><g class="rig">
+    <g class="leg"><path class="shape pants" d="M61 94 L72 94 L70.5 121 L61.5 121 Z"/><path class="shape boots" d="M61 118 L70 118 Q79 120 79 127.5 L60.5 127.5 Z"/></g>
+    <g class="leg b"><path class="shape pants" d="M49 94 L60 94 L58.5 121 L49.5 121 Z"/><path class="shape boots" d="M49 118 L58 118 Q67 120 67 127.5 L48.5 127.5 Z"/></g>
+    <g class="bob"><g class="anim w-body">
+      <g class="d-open anim"><path class="arm dark" d="M44 68 L22 58 L4 45 M76 68 L98 58 L116 45"/><path class="arm sleeve" d="M44 68 L26 60 M76 68 L94 60"/><path class="arm fore" d="M22 58 L9 48.6 M98 58 L111 48.6"/><path class="arm glove" d="M8 48 L4 45 M112 48 L116 45"/></g>
+      <g class="d-down anim"><g class="swing"><path class="arm dark" d="M44 68 Q36 79 38 95"/><path class="arm sleeve" d="M44 68 Q39 74 37.6 81"/><path class="arm fore" d="M37.4 83 L38 91"/><path class="arm glove" d="M38 94 L38 95"/></g></g>
+      <path class="shape d-neck biker" d="M52 56 L52 70 L68 70 L68 56 Z"/>
+      <path class="shape top" d="M41 64 Q46 61.5 52 61 Q60 69 68 61 Q74 61.5 79 64 Q81 82 80 102 L40 102 Q39 82 41 64 Z"/>
+      <g class="tiny biker">
+        <path class="line" d="M62 68 L62 101" style="stroke:#4E1420;stroke-width:1.6"/><path class="line" d="M45 70 Q43 84 44 98" style="stroke:#8E3443;stroke-width:2"/><path class="line" d="M42 77 H60 M64 77 H78" style="stroke:#5A1A27;stroke-width:1"/>
+        <path class="studs" d="M44 66 Q42 82 43 99 L77 99 Q78 82 76 66"/><path class="snaps" d="M66 72 V98"/>
+        <path d="M69 82 h2.6 v-2.6 h2.6 v2.6 h2.6 v2.6 h-2.6 v5 h-2.6 v-5 h-2.6 Z" fill="#C9CDD4" stroke="#2B2420" stroke-width=".8"/>
+      </g>
+      <g class="tiny mask">
+        <path class="line" d="M60 66 L60 101 M45 70 L53 65 M75 70 L67 65 M43.5 90 h10 M66.5 90 h10 M43.5 94.5 h10 M66.5 94.5 h10" style="stroke:#CFC9BA;stroke-width:1.5"/>
+        <path d="M66 74 h8" stroke="#1B1B1F" stroke-width="2.2"/><path d="M66 77.6 h5" stroke="#C23A3A" stroke-width="1.8"/>
+      </g>
+      <g class="d-down anim"><g class="anim d-r"><g class="swing b"><path class="arm dark" d="M76 68 Q84 79 82 95"/><path class="arm sleeve" d="M76 68 Q81 74 82.4 81"/><path class="arm fore" d="M82.6 83 L82 91"/><path class="arm glove" d="M82 94 L82 95"/></g></g></g>
+        <g class="biker" transform="translate(60 38) scale(.86)">
+          <path class="dread" d="M-15 3 C-19.5 11 -19.5 20 -17.5 31"/><path class="dread" d="M-13 12 C-15.5 20 -15 27 -12.5 33"/><path class="dread" d="M15 3 C19.5 11 19.5 20 17.5 31"/><path class="dread" d="M13 12 C15.5 20 15 27 12.5 33"/><path class="twist tiny" d="M-15 3 C-19.5 11 -19.5 20 -17.5 31 M-13 12 C-15.5 20 -15 27 -12.5 33 M15 3 C19.5 11 19.5 20 17.5 31 M13 12 C15.5 20 15 27 12.5 33"/>
+          <ellipse class="shape anim d-skin" cx="-17" cy="4" rx="2.8" ry="4.4"/><ellipse class="shape anim d-skin" cx="17" cy="4" rx="2.8" ry="4.4"/><circle class="tiny" cx="-17.4" cy="8" r="1.2" fill="#E9F3FA"/><circle class="tiny" cx="17.4" cy="8" r="1.2" fill="#E9F3FA"/>
+          <path class="shape anim d-skin" d="M-16 -8 C-17.5 0 -17.5 8 -15.5 14 C-13.5 20.5 -7.5 26.5 0 26.5 C7.5 26.5 13.5 20.5 15.5 14 C17.5 8 17.5 0 16 -8 Z"/>
+          <g class="tiny"><path d="M12 -8 C13 -1 13 6 11.5 12 C10 19 6 24 0 26.5 C7.5 26.5 13.5 20.5 15.5 14 C17.5 8 17.5 0 16 -8 Z" fill="#6A412C" stroke="none" opacity=".6"/><ellipse cx="-9" cy="7.4" rx="4.4" ry="2.4" fill="#AC7653" stroke="none" opacity=".55"/><ellipse cx="8.4" cy="7.4" rx="3" ry="2" fill="#AC7653" stroke="none" opacity=".35"/><path d="M-10.5 20.6 Q0 29.4 10.5 20.6 Q6 25.6 0 25.6 Q-6 25.6 -10.5 20.6 Z" fill="#2A1A14" stroke="none" opacity=".4"/><path d="M-2 1 C-2.4 5 -5.4 6.4 -5.4 8.8 C-5.4 11 -3 11.2 -2 10.5 C-1 11.7 1 11.7 2 10.5 C3 11.2 5.4 11 5.4 8.8 C5.4 6.4 2.4 5 2 1 Z" fill="#75482F" stroke="none"/><path d="M0 3 L0 8" stroke="#B07A57" stroke-width="1.5" stroke-linecap="round"/><path d="M-3.6 10.1 Q-2.8 9.3 -1.9 10 M3.6 10.1 Q2.8 9.3 1.9 10" stroke="#2E1A11" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M-6.2 13.6 Q-3 12 0 12.9 Q3 12 6.2 13.6" stroke="#2A1A14" stroke-width="1.1" fill="none" opacity=".5" stroke-linecap="round"/><path d="M-6.4 16.2 C-4 14.6 -2 13.5 0 14.5 C2 13.5 4 14.6 6.4 16.2 C4 16.9 2 16.7 0 17 C-2 16.7 -4 16.9 -6.4 16.2 Z" fill="#6B4440" stroke="none"/><path d="M-6 16.4 C-3 17.4 3 17.4 6 16.4 C4.8 20.2 2.4 20.9 0 20.9 C-2.4 20.9 -4.8 20.2 -6 16.4 Z" fill="#A67A73" stroke="none"/><path d="M-5.4 16.5 Q0 17.5 5.4 16.5" stroke="#34191A" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M-2 22.2 Q0 21.7 2 22.2 Q1.4 24 0 24 Q-1.4 24 -2 22.2 Z" fill="#2A1A14" stroke="none" opacity=".8"/></g>
+          <path class="shape" d="M-17 -8 C-18.4 -22 -9.6 -28 0 -28 C9.6 -28 18.4 -22 17 -8 C9 -11 -9 -11 -17 -8 Z" fill="#18181C"/><path class="tiny" d="M-12 -18 Q-9 -24 -2 -25.4" stroke="#3B3B44" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path class="tiny" d="M-16 -9.2 C-16.8 -11.2 -13.4 -13.0 -15.0 -16.6 C-12.0 -16.0 -12.4 -12.6 -11.4 -9.8 C-12.2 -11.4 -8.8 -13.0 -10.4 -17.3 C-7.4 -16.0 -7.8 -12.6 -6.9 -10.4 C-7.7 -11.7 -4.3 -13.0 -5.9 -17.9 C-2.9 -16.0 -3.3 -12.6 -2.3 -10.9 C-3.1 -11.9 0.3 -13.0 -1.3 -18.6 C1.7 -16.0 1.3 -12.6 2.3 -10.9 C1.5 -11.9 4.9 -13.0 3.3 -18.0 C6.3 -16.0 5.9 -12.6 6.9 -10.4 C6.1 -11.7 9.5 -13.0 7.9 -17.4 C10.9 -16.0 10.5 -12.6 11.4 -9.8 C10.6 -11.4 14.0 -13.0 12.4 -16.7 C15.4 -16.0 15.0 -12.6 16.0 -9.3" fill="none" stroke="#F3F0EA" stroke-width="1.1" stroke-linejoin="round"/>
+          <g class="tiny"><path d="M-17.6 -4 C-11 -5.5 -4 -5 0 -4.2 C4 -5 11 -5.5 17.6 -4 C17.4 -.4 14 1.9 9 1.9 C4.6 1.9 2.4 .6 1.5 -1.2 C.8 -2.1 -.8 -2.1 -1.5 -1.2 C-2.4 .6 -4.6 1.9 -9 1.9 C-14 1.9 -17.4 -.4 -17.6 -4 Z" fill="#0C0C0F" stroke="#000" stroke-width=".6"/><path d="M-14.6 -3.2 L-5 -3.3 M4.6 -3.4 L10 -3.3" stroke="#6B7382" stroke-width="1" stroke-linecap="round"/></g>
+        </g>
+        <g class="hooded" transform="translate(12 12.5) scale(.8)">
+          <path class="shape anim d-cloth" d="M38.5 34 Q37 7 60 7 Q83 7 81.5 34 Q82 50 74 60 L46 60 Q38 50 38.5 34 Z"/>
+          <path class="tiny" d="M44 28 Q45.6 16 55 12.6" fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/><path class="tiny" d="M78.6 28 Q79 46 72 57 M48 57 Q55 60 64 58" fill="none" stroke="#CFC9BA" stroke-width="1.6"/>
+          <g class="tiny mask">
+            <path d="M60 10 V27 M41 41 Q52 46 60 38 Q68 46 79 41" fill="none" stroke="#CFC9BA" stroke-width="1.7"/>
+            <path d="M43 31 Q51 24.6 58 33.6 Q53 39 49 38 Q45 37.4 43 31 Z M77 31 Q69 24.6 62 33.6 Q67 39 71 38 Q75 37.4 77 31 Z" fill="#1F1613" stroke="#CFC9BA" stroke-width="1.5"/>
+            <g class="anim sad"><g class="look"><ellipse cx="51" cy="34.6" rx="3" ry="1.4" fill="#F4EFE6"/><ellipse cx="69" cy="34.6" rx="3" ry="1.4" fill="#F4EFE6"/><circle cx="51.6" cy="34.6" r="1.2" fill="#1F1613"/><circle cx="69.6" cy="34.6" r="1.2" fill="#1F1613"/></g></g>
+            <g class="anim glad"><g class="look"><ellipse cx="51" cy="33" rx="3.4" ry="2.6" fill="#F4EFE6"/><ellipse cx="69" cy="33" rx="3.4" ry="2.6" fill="#F4EFE6"/><circle cx="51.6" cy="33" r="1.6" fill="#1F1613"/><circle cx="69.6" cy="33" r="1.6" fill="#1F1613"/></g></g>
+            <path d="M53 48 l-5.4 1.4 M53 51.6 l-5.4 1.4 M53 55.2 l-5.4 1.4 M67 48 l5.4 1.4 M67 51.6 l5.4 1.4 M67 55.2 l5.4 1.4" stroke="#4A443B" stroke-width="1.7" stroke-linecap="round"/>
+            <path class="perf" d="M43 46 v7 M40.8 44 v6 M77 46 v7 M79.2 44 v6"/>
+          </g>
+        </g>
+        <g class="tiny anim sad d-sweat"><path d="M36 22 q-4.6 6.4 0 8.6 q4.6 -2.2 0 -8.6 Z M85 18 q-4.6 6.4 0 8.6 q4.6 -2.2 0 -8.6 Z M89 40 q-3.6 5 0 6.8 q3.6 -1.8 0 -6.8 Z" fill="#8CCBEE" stroke="#2B2420" stroke-width="1"/></g>
+    </g>
+    <g class="anim w-glass">
+      <path class="arm dark" d="M75 72 Q98 88 92 72"/><path class="arm fore" d="M75 72 Q98 88 92 74"/><path class="arm glove" d="M92 74 L92 71"/>
+      <path class="line straw hooded" d="M66 57 L80 58 L88 70" style="stroke:#E0566B"/>
+      <path class="shape" d="M82 48 L102 48 L99 74 L85 74 Z" fill="#EAF6FC"/>
+      <g class="tiny"><path class="anim w-fill" d="M83 54 L101 54 L98.3 73 L85.7 73 Z" fill="#58A9DD" style="transform-origin:92px 73px"/></g>
+    </g>
+    <path class="line tiny anim spark" d="M104 8 v9 M99.5 12.5 h9 M16 8 v7 M12.5 11.5 h7 M110 72 v7 M106.5 75.5 h7" style="stroke:#F2A93B"/>
+    </g>
+  </g></svg>
 </div></div><div class="fingers" aria-hidden="true"><i></i><i></i><i></i></div></div>
 <script>
   const all = document.getElementById("all");
@@ -205,8 +290,9 @@
     rig.parentNode.insertBefore(edge, rig);
   });
 
-  window.walk = function ({ kind, seconds }) {
+  window.walk = function ({ kind, seconds, who }) {   // who is the figures folder: nonno, cactus, don-biker...
     document.body.dataset.kind = kind;
+    [document.body.dataset.who, document.body.dataset.look = ""] = who.split("-");
     document.documentElement.style.setProperty("--D", `${seconds}s`);
     all.classList.remove("off");
   };
@@ -226,10 +312,11 @@
     s.addEventListener("click", () => { if (!leaving) send({ action: "open" }); });
   });
 
-  // Browser preview: #water for Cactus.
+  // Browser preview: #water for Cactus, #stretch:don-biker and so on for the rest.
   if (!native) {
     document.documentElement.classList.add("demo");
-    window.walk(location.hash === "#water" ? { kind: "water", seconds: 8 } : { kind: "stretch", seconds: 18 });
+    const [kind, who] = location.hash.slice(1).split(":");
+    window.walk(kind === "water" ? { kind, seconds: 8, who: who || "cactus" } : { kind: "stretch", seconds: 18, who: who || "nonno" });
   }
 </script>
 </body>

@@ -20,6 +20,7 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     private var webView: CardWebView?
     private var mover: Timer?
     private var kind = Kind.stretch
+    private var mascot = ""
     private var seconds = 22.0
     private var elapsed = 0.0
     private var lastFrame = Date()
@@ -34,13 +35,14 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     var isVisible: Bool { panel != nil }
 
     /// Returns how long the visit takes, or nil when there's no screen for it.
-    func walk(_ kind: Kind) -> Double? {
+    func walk(_ kind: Kind, _ mascot: String) -> Double? {
         let mouse = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) })
                 ?? NSScreen.main ?? NSScreen.screens.first else { return nil }
         tearDown()
         generation += 1
         self.kind = kind
+        self.mascot = mascot
         let vf = screen.visibleFrame
         // Never leaves the screen: the page hides the mascot behind the window's own edges.
         path = (vf.minX, vf.maxX - Self.size.width, vf.maxY - Self.size.height)
@@ -83,9 +85,9 @@ final class Walker: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 
     private func start() {
         panel?.orderFrontRegardless()
-        webView?.evaluateJavaScript("window.walk({ kind: \(json(kind.rawValue)), seconds: \(seconds) })")
+        webView?.evaluateJavaScript("window.walk({ kind: \(json(kind.rawValue)), seconds: \(seconds), who: \(json(mascot)) })")
         lastFrame = Date()
-        // Only Nonno's window goes anywhere, so a drink just checks for the end now and then.
+        // Only a walker's window goes anywhere, so a drink just checks for the end now and then.
         frame = kind == .water ? 0.25 : 1.0 / 30
         let t = Timer(timeInterval: frame, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.move() }

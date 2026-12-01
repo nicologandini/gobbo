@@ -7,7 +7,7 @@ A small macOS menu bar app that reminds you to stretch and to drink water, with 
 - **Nonno** peeks out from behind the edge of your screen, then walks across the top, bent over his cane. He straightens up as he goes, tosses the cane, and gets decades younger.
 - **Cactus** peeks out too, steps in so dry that even a cactus gave up, drinks a glass, and blooms.
 
-Gobbo is Italian for hunchback.
+Gobbo is Italian for hunchback. There's a second pack, **Don**, in two outfits: **Settings › Appearance**.
 
 They never steal focus, and everything around them stays clickable. Prefer something calmer? **Settings › Style › Notification card**.
 
@@ -57,6 +57,8 @@ Everything stays on your Mac: no account, no network, no analytics.
 | `quietHours` | off, `22:00` to `07:00` | no cards in this window when `enabled` is true |
 | `enabledExercises` | all | ids from `exercises.json`, in the order you want them |
 | `focus` | `all` | `neck`, `hips`, `all`, or `custom` |
+| `pack` | `nonno` | `nonno` (Nonno and Cactus) or `don` |
+| `look` | `random` | for `don`: `biker`, `mask`, or `random` for a new one each time |
 | `style` | `walk` | `walk` (across the top of the screen) or `card` (notification) |
 | `expandSteps` | `false` | open How to on every stretch |
 | `announce` | `false` | open each card with "It's time to stretch!" or "drink!" |

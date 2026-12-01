@@ -838,9 +838,9 @@
     requestHeight(h1);
   }
 
-  // ---- Intro: a few short steps from Nonno, ending on a desk setup checklist ----
+  // ---- Intro: a few short steps from the mascot, ending on a desk setup checklist ----
   const WELCOME = [
-    { title: "Hey, I'm Nonno", text: "My back is a warning. I'll get you up and stretching, and my friend Cactus will get you to drink." },
+    { title: "Hey, I'm {name}", text: "{hello}" },
     { title: "All day, quietly", text: "A stretch every {stretch} min, water every {water}. On calls, or when you step away, we wait. I open at login." },
     { title: "You're the boss", text: "Click me for the stretch, with the steps and a timer. Too much? Pick the notification card in Settings › Style." },
     { title: "What bugs you?", text: "Pick one and I'll lean on the right moves. Change it anytime in Settings.", pick: true },
@@ -902,7 +902,11 @@
     card.classList.remove("water", "open", "running", "finished", "announcing");
     card.classList.add("welcome");
     focus = ["neck", "hips", "all"].includes(p.focus) ? p.focus : "all";
-    who = { stretch: Math.round(p.stretchMinutes || 20), water: Math.round(p.waterMinutes || 60) };
+    const don = p.pack === "don";
+    who = { name: don ? "Don" : "Nonno",
+            hello: don ? "I'll get you up and stretching, and I'll get you to drink. Sit like a headliner."
+                       : "My back is a warning. I'll get you up and stretching, and my friend Cactus will get you to drink.",
+            stretch: Math.round(p.stretchMinutes || 20), water: Math.round(p.waterMinutes || 60) };
     setFigure(p);
     setPeek("");
     wStep = 0;

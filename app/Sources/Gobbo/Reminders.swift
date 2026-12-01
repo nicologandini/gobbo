@@ -163,6 +163,7 @@ final class Reminders {
             "kind": kind.rawValue, "doneToday": store.doneToday(kind),
             "expand": c.expandSteps, "snoozeMinutes": c.snoozeMinutes, "announce": c.announce,
         ]
+        let mascot = c.mascot(kind)   // once, so a random look stays the same from visit to card
         var figure = "drink.svg"
         var seconds: Double = 0
         switch kind {
@@ -191,14 +192,14 @@ final class Reminders {
         timer?.invalidate()
         timer = nil
         for (key, pose) in [("figureSVG", figure), ("waveSVG", "wave.svg"), ("peekSVG", "peek.svg")] {
-            if let svg = figureSVG(kind, pose) { payload[key] = svg }
+            if let svg = figureSVG(mascot, pose) { payload[key] = svg }
         }
         current = Showing(kind: kind, seconds: seconds, payload: payload)
         started = false
         hovering = false
         // The intro turns into a card in place, and nobody walks with Reduce motion on.
         if c.style == "walk", !card.isVisible, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
-           let walk = walker.walk(kind) {
+           let walk = walker.walk(kind, mascot) {
             debug("walk \(kind.rawValue), \(Int(walk))s")
             armDismiss(after: walk + Self.setGraceSeconds)   // a walk ends itself; this is only a backstop
             return
@@ -216,21 +217,21 @@ final class Reminders {
         armDismiss(after: c.expandSteps && current.kind == .stretch ? Self.readingSeconds : Self.waitSeconds)
     }
 
-    private func figureSVG(_ kind: Kind, _ pose: String) -> String? {
-        try? String(contentsOf: store.resources.appendingPathComponent("figures/\(kind.mascot)/\(pose)"), encoding: .utf8)
+    private func figureSVG(_ mascot: String, _ pose: String) -> String? {
+        try? String(contentsOf: store.resources.appendingPathComponent("figures/\(mascot)/\(pose)"), encoding: .utf8)
     }
 
     // MARK: Intro
 
-    /// The one-time "hey, I'm Nonno" card. Shown on first launch and from the menu.
+    /// The one-time "hey, I'm ..." card. Shown on first launch and from the menu.
     func showWelcome() {
         guard current == nil else { return }
         var s = store.state()
         s.onboarded = true
         store.save(s)
         let c = store.config()
-        var payload: [String: Any] = ["focus": c.focus, "stretchMinutes": c.stretchMinutes, "waterMinutes": c.waterMinutes]
-        if let svg = figureSVG(.stretch, "wave.svg") { payload["figureSVG"] = svg }
+        var payload: [String: Any] = ["focus": c.focus, "pack": c.pack, "stretchMinutes": c.stretchMinutes, "waterMinutes": c.waterMinutes]
+        if let svg = figureSVG(c.mascot(.stretch), "wave.svg") { payload["figureSVG"] = svg }
         debug("show intro")
         welcomeShowing = true
         hovering = false

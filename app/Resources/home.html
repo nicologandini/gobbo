@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   The Gobbo window. Swift calls window.home(state, animate) each time it opens or changes:
-     state = { done, status, statusKind }   "2 stretches, 1 glass today", "Next stretch around 3:40 PM", "on" | "paused" | "hold"
+     state = { done, status, statusKind, mascots, names }   "2 stretches, 1 glass today", "Next stretch around 3:40 PM", "on" | "paused" | "hold"
   JS -> Swift: webkit.messageHandlers.home.postMessage({ action: "stretch" | "water" | "intro" | "settings" | "close" })
   Open in a browser for a demo.
 -->
@@ -126,6 +126,13 @@
     $("status").textContent = s.status || "";
     $("done").textContent = s.done || "";
     $("state").dataset.kind = s.statusKind || "on";
+    document.querySelectorAll(".slot").forEach((b, i) => {
+      const img = b.querySelector("img");
+      if (!s.mascots || img.dataset.who === s.mascots[i]) return;
+      img.dataset.who = s.mascots[i];
+      img.src = `figures/${s.mascots[i]}/idle.svg`;
+      b.querySelector(".name").textContent = s.names[i];
+    });
     document.body.classList.add("shown");
     if (animate) document.body.classList.add("enter");
   };

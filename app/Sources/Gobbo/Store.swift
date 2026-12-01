@@ -50,6 +50,8 @@ struct Config: Codable {
     var inset: Double = 16
     var quietHours = QuietHours()
     var enabledExercises: [String]?     // nil means all, in exercises.json order
+    var pack = "nonno"                  // nonno (Nonno and Cactus) or don
+    var look = "random"                 // the don pack's outfit: biker, mask, or random for a new one each time
     var style = "walk"                  // walk (a mascot crosses the top of the screen) or card (a notification card)
     var expandSteps = false             // open "How to" on every card, for when the moves are new
     var announce = false                // open each card with "It's time to stretch!" (or drink) first
@@ -74,12 +76,23 @@ struct Config: Codable {
         inset = try number(.inset, d.inset, 0...400)
         quietHours = try c.decodeIfPresent(QuietHours.self, forKey: .quietHours) ?? d.quietHours
         enabledExercises = try c.decodeIfPresent([String].self, forKey: .enabledExercises)
+        pack = try c.decodeIfPresent(String.self, forKey: .pack) ?? d.pack
+        look = try c.decodeIfPresent(String.self, forKey: .look) ?? d.look
         style = try c.decodeIfPresent(String.self, forKey: .style) ?? d.style
         expandSteps = try c.decodeIfPresent(Bool.self, forKey: .expandSteps) ?? d.expandSteps
         announce = try c.decodeIfPresent(Bool.self, forKey: .announce) ?? d.announce
         holdDuringCalls = try c.decodeIfPresent(Bool.self, forKey: .holdDuringCalls) ?? d.holdDuringCalls
         holdDuringCalendarEvents = try c.decodeIfPresent(Bool.self, forKey: .holdDuringCalendarEvents) ?? d.holdDuringCalendarEvents
         focus = try c.decodeIfPresent(String.self, forKey: .focus) ?? d.focus
+    }
+
+    static let looks = [("biker", "Biker"), ("mask", "White mask")]
+
+    /// Who does the reminding this time: their folder under figures/.
+    func mascot(_ kind: Kind) -> String {
+        guard pack == "don" else { return kind == .stretch ? "nonno" : "cactus" }
+        let ids = Self.looks.map(\.0)
+        return "don-" + (ids.contains(look) ? look : ids.randomElement()!)
     }
 
     /// Seconds between cards for each reminder that's on.
