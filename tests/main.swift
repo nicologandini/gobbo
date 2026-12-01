@@ -83,4 +83,11 @@ check(store.doneToday(.water) == 0)
 store.countDone(.water)
 check(store.doneToday(.water) == 1 && store.doneToday(.stretch) == 0)
 
+// Updates: only a readable answer counts, and an unpushed build isn't "up to date".
+check(Updates.result(status: 200, Data(#"{"ahead_by":3,"behind_by":0}"#.utf8)) == .available(3))
+check(Updates.result(status: 200, Data(#"{"ahead_by":0,"behind_by":1}"#.utf8)) == .current)
+check(Updates.result(status: 404, Data()) == .unknownBuild)
+check(Updates.result(status: 403, Data(#"{"message":"rate limit"}"#.utf8)) == .failed)
+check(Updates.result(status: 200, Data("not json".utf8)) == .failed)
+
 print("all ok")

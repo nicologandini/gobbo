@@ -214,6 +214,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             option("Open at login", checked: LoginItem.isOn) { LoginItem.set(!LoginItem.isOn) },
             .separator(),
             item("Edit config file…", #selector(openConfig)),
+            item("Check for updates…", #selector(checkForUpdates)),
         ])
     }
 
@@ -295,6 +296,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func drinkNow() { reminders.showNow(.water) }
     @objc private func showWelcome() { reminders.showWelcome() }
     @objc private func quit() { NSApp.terminate(nil) }
+
+    @objc private func checkForUpdates() {
+        let info = Bundle.main.infoDictionary ?? [:]
+        Task {
+            let result = await Updates.check(commit: info["GobboCommit"] as? String)
+            let alert = NSAlert()
+            var script: URL?
+            switch result {
+            case .current:
+                alert.messageText = "Gobbo is up to date"
+            case .available(let n):
+                // The clone this was built from may have been moved or thrown away since.
+                script = (info["GobboSource"] as? String).map { URL(fileURLWithPath: $0).appendingPathComponent("scripts/update.sh") }
+                    .flatMap { FileManager.default.isExecutableFile(atPath: $0.path) ? $0 : nil }
+                alert.messageText = "An update is available"
+                alert.informativeText = "\(n) \(n == 1 ? "change" : "changes") since this copy was built. "
+                    + (script != nil ? "Terminal will open to download, rebuild and restart Gobbo."
+                        : "The folder it was built from is gone, so download it again from GitHub and run scripts/install.sh.")
+                alert.addButton(withTitle: script != nil ? "Update" : "Open GitHub")
+                alert.addButton(withTitle: "Later")
+            case .unknownBuild:
+                alert.messageText = "Can't compare this copy"
+                alert.informativeText = "It wasn't built from a commit that's on GitHub."
+                alert.addButton(withTitle: "Open GitHub")
+                alert.addButton(withTitle: "Cancel")
+            case .failed:
+                alert.messageText = "Couldn't check for updates"
+                alert.informativeText = "GitHub didn't answer. Try again in a bit."
+            }
+            if #available(macOS 14, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
+            guard alert.runModal() == .alertFirstButtonReturn, result != .current, result != .failed else { return }
+            if let script {
+                _ = try? await NSWorkspace.shared.open([script], withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
+                                        configuration: NSWorkspace.OpenConfiguration())
+            } else {
+                NSWorkspace.shared.open(Updates.page)
+            }
+        }
+    }
 
     @objc private func openConfig() {
         store.ensureConfig()

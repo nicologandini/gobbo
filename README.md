@@ -14,6 +14,8 @@ scripts/install.sh
 
 This builds `Gobbo.app`, puts it in `~/Applications`, and opens it. On first launch it also sets itself to open at login. You can turn that off in Settings.
 
+To update, use **Settings › Check for updates…**. If there's something new, it opens Terminal, pulls `main` into your clone, rebuilds, and restarts Gobbo. Keep the clone where it is.
+
 To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it to the Trash. Its settings are in `~/Library/Application Support/Gobbo`.
 
 ## How it works
@@ -25,7 +27,7 @@ To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it t
 - Two automatic reminders never come within five minutes of each other.
 - No reminders while an app uses your mic or camera. You can also hold them during calendar events or quiet hours.
 
-Everything stays on your Mac: no account, no network, no analytics.
+Everything stays on your Mac: no account, no analytics, and no network unless you click Check for updates, which asks GitHub.
 
 ## Battery
 
