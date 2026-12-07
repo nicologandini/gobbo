@@ -91,7 +91,9 @@ check(Updates.result(status: 403, Data(#"{"message":"rate limit"}"#.utf8)) == .f
 check(Updates.result(status: 200, Data("not json".utf8)) == .failed)
 
 func release(_ tag: String) -> Updates.Result { Updates.release(status: 200, Data(#"{"tag_name":"\#(tag)"}"#.utf8), version: "0.9.0") }
-check(release("v0.10.0") == .release("0.10.0"))
+check(release("v0.10.0") == .release("0.10.0", nil))
+let withDMG = #"{"tag_name":"v1.0.0","assets":[{"name":"notes.txt","browser_download_url":"https://x/notes.txt"},{"name":"Gobbo-1.0.0.dmg","browser_download_url":"https://x/Gobbo-1.0.0.dmg"}]}"#
+check(Updates.release(status: 200, Data(withDMG.utf8), version: "0.9.0") == .release("1.0.0", URL(string: "https://x/Gobbo-1.0.0.dmg")))
 check(release("v0.9.0") == .current && release("0.8.5") == .current)
 check(Updates.release(status: 404, Data(), version: "0.9.0") == .current)
 check(Updates.release(status: 403, Data(), version: "0.9.0") == .failed)

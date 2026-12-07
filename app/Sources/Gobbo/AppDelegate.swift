@@ -313,10 +313,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                         : "The folder it was built from is gone, so download it again from GitHub and run scripts/install.sh.")
                 alert.addButton(withTitle: script != nil ? "Update" : "Open GitHub")
                 alert.addButton(withTitle: "Later")
-            case .release(let version):
+            case .release(let version, let dmg):
                 alert.messageText = "Gobbo \(version) is available"
-                alert.informativeText = "Download it, quit Gobbo, and drag the new one onto Applications. Your settings stay."
-                alert.addButton(withTitle: "Download")
+                alert.informativeText = dmg != nil ? "Gobbo will download it and restart. Your settings stay."
+                    : "Download it, quit Gobbo, and drag the new one onto Applications. Your settings stay."
+                alert.addButton(withTitle: dmg != nil ? "Update" : "Download")
                 alert.addButton(withTitle: "Later")
             case .unknownBuild:
                 alert.messageText = "Can't compare this copy"
@@ -332,11 +333,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if let script {
                 _ = try? await NSWorkspace.shared.open([script], withApplicationAt: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
                                         configuration: NSWorkspace.OpenConfiguration())
-            } else if case .release = result {
-                NSWorkspace.shared.open(Updates.page.appendingPathComponent("releases/latest"))
+            } else if case .release(let version, let dmg) = result {
+                if let dmg { await install(dmg, version: version) } else { NSWorkspace.shared.open(Updates.releasePage) }
             } else {
                 NSWorkspace.shared.open(Updates.page)
             }
+        }
+    }
+
+    /// Downloads the release and restarts into it. If it can't, says why and opens the release page instead.
+    private func install(_ dmg: URL, version: String) async {
+        let app = Bundle.main.bundleURL
+        do {
+            let staged = try await Task.detached { try await Updates.stage(dmg: dmg, version: version, next: app) }.value
+            try Updates.relaunch(replacing: app, with: staged)
+            NSApp.terminate(nil)
+        } catch {
+            debug("update failed: \(error)")
+            let alert = NSAlert()
+            alert.messageText = "Couldn't update Gobbo"
+            alert.informativeText = "Download it from GitHub, quit Gobbo, and drag the new one onto Applications. Your settings stay."
+            alert.addButton(withTitle: "Download")
+            alert.addButton(withTitle: "Cancel")
+            if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(Updates.releasePage) }
         }
     }
 

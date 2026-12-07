@@ -15,7 +15,7 @@ Or build it yourself with the Xcode command line tools: `scripts/install.sh` put
 
 On first launch it also sets itself to open at login. You can turn that off in Settings.
 
-To update, use **Settings › Check for updates…**. A downloaded Gobbo offers the latest release. One you built opens Terminal, pulls `main` into your clone, rebuilds, and restarts, so keep the clone where it is.
+To update, use **Settings › Check for updates…**. A downloaded Gobbo offers the latest release, and **Update** downloads it and restarts into it. One you built opens Terminal, pulls `main` into your clone, rebuilds, and restarts, so keep the clone where it is.
 
 To uninstall, turn off **Settings › Open at login**, quit Gobbo, and drag it to the Trash. Its settings are in `~/Library/Application Support/Gobbo`.
 
