@@ -127,7 +127,7 @@ enum Focus: String, CaseIterable {
 struct State: Codable {
     var rotationIndex = 0
     var pausedUntil: Date?
-    var onboarded: Bool?        // set once the intro card has been shown
+    var onboarded: Bool?        // set on first launch, once login item is on
     var countDay: Date?         // the day `counts` is for
     var counts: [String: Int]?  // done today, by Kind
 }

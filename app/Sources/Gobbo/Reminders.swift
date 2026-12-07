@@ -221,7 +221,7 @@ final class Reminders {
 
     // MARK: Intro
 
-    /// The one-time "hey, I'm ..." card. Shown on first launch and from the menu.
+    /// The "hey, I'm ..." card, shown from the menu.
     func showWelcome() {
         guard current == nil else { return }
         var s = store.state()
