@@ -41,7 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else if store.state().onboarded != true {
             // Always on means it comes back after a restart. Only from an installed copy, and it's a switch in Settings.
             if Bundle.main.bundlePath.contains("/Applications/") { LoginItem.set(true) }
-            reminders.showWelcome()
+            // No intro card: Gobbo starts quietly in the menu bar ("Say hi" shows it).
+            var s = store.state()
+            s.onboarded = true
+            store.save(s)
         }
     }
 
